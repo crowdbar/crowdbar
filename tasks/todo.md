@@ -330,17 +330,17 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 **Acceptance criteria:**
 
-- [ ] A push to `main` with a failing test deploys nothing
+- [ ] (deferred by the owner, 2026-11-26: tick on the first real failure, or provoke one before launch) A push to `main` with a failing test deploys nothing
 - [x] (run 45820698813) A push to `main` with passing checks updates the `main` preview, and `curl https://main-crowdbar-api.nifle.workers.dev/v1/health` returns `200`
 - [x] (run 45815190471, 2026-11-26) The preview can be redeployed from the GitHub Actions tab without a commit
-- [ ] Production cannot deploy without the owner's approval in GitHub
+- [x] (run 45821301441, rejected by the owner) Production cannot deploy without the owner's approval in GitHub
 
 **Verification:**
 
 - [ ] Push a commit with a deliberately failing test on a throwaway branch merged to `main` (or observe a real failure) and confirm the deploy jobs are skipped
-- [ ] After a green push, the preview health returns `200` and sign-in works on `main-crowdbar-web.nifle.workers.dev`
+- [x] After a green push, the preview health returns `200` and sign-in works on `main-crowdbar-web.nifle.workers.dev`
 - [x] Run the preview workflow manually and confirm it redeploys
-- [ ] Trigger the production workflow and confirm it waits for approval
+- [x] Trigger the production workflow and confirm it waits for approval
 
 **Dependencies:** Task 8. Owner setup first: Cloudflare API token, GitHub secrets and the `production` environment, production OAuth apps and callbacks, production D1 database.
 
