@@ -281,12 +281,12 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 - [x] (`test/validation.test.ts`; rules in SPEC "Report a run": skipped phases are fine, undefined phases are ignored and listed in the `202`, `422` only when no phase is known or a counted duration is outside 0 ms to 7 days) Unknown key returns `401`; unknown bar returns `404`; phases that do not match the definition return `422`
 - [x] (the Durable Object is addressed by bar id) Two projects with the same bar slug have fully separate estimates
-- [ ] (pending the manual check; the demo reads the key from `VITE_CROWDBAR_KEY`) The demo page works with a real project created in the dashboard
+- [x] (owner check on the `main` preview, 2026-11-26, local and shared modes; the demo reads the key from `VITE_CROWDBAR_KEY`) The demo page works with a real project created in the dashboard
 
 **Verification:**
 
 - [x] Tests pass: `bun run --filter './apps/api' test` and `bun run --filter './packages/sdk' test`
-- [ ] Manual check: run the demo against a dashboard-created project
+- [x] Manual check: run the demo against a dashboard-created project
 
 **Dependencies:** Task 2, Task 7
 
