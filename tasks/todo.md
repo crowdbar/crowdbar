@@ -331,7 +331,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 **Acceptance criteria:**
 
 - [ ] A push to `main` with a failing test deploys nothing
-- [ ] A push to `main` with passing checks updates the `main` preview, and `curl https://main-crowdbar-api.nifle.workers.dev/v1/health` returns `200`
+- [x] (run 45820698813) A push to `main` with passing checks updates the `main` preview, and `curl https://main-crowdbar-api.nifle.workers.dev/v1/health` returns `200`
 - [x] (run 45815190471, 2026-11-26) The preview can be redeployed from the GitHub Actions tab without a commit
 - [ ] Production cannot deploy without the owner's approval in GitHub
 
