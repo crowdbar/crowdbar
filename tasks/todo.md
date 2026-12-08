@@ -400,7 +400,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 **Verification:**
 
 - [x] Tests pass: `bun run --filter './apps/api' test`
-- [ ] Manual check: flood the preview endpoint with a loop and confirm `429`
+- [x] Manual check: flood the preview endpoint with a loop and confirm `429`
 
 **Dependencies:** Task 8
 

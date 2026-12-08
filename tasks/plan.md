@@ -107,7 +107,7 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 ### Phase 3: Quality and hardening
 
 - [x] Task 11: Edge caching of estimates
-- [ ] Task 12: Abuse protection on ingestion
+- [x] Task 12: Abuse protection on ingestion
 - [ ] Task 13: Project can restrict who reads its estimates
 
 ### Checkpoint C: Safe to expose publicly
