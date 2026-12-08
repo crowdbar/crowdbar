@@ -3,9 +3,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
 	createDb,
 	createProject,
+	findProjectByKey,
 	getProject,
 	listProjects,
+	rotateSecretKey,
 	setAllowedOrigins,
+	setRestrictEstimates,
 } from "../src";
 import { user } from "../src/schema";
 
@@ -78,5 +81,44 @@ describe("allowed origins", () => {
 		await expect(
 			setAllowedOrigins(db, "alice", p.id, [origin]),
 		).rejects.toThrow(RangeError);
+	});
+});
+
+describe("secret key and restricted estimates", () => {
+	it("finds a project by either key, and a rotated secret key stops working at once", async () => {
+		const p = await createProject(db, "alice", "Keys");
+		expect(p.hasSecretKey).toBe(false);
+		const first = await rotateSecretKey(db, "alice", p.id);
+		const second = await rotateSecretKey(db, "alice", p.id);
+		expect(second).toMatch(/^cb_sec_[A-Za-z0-9_-]{24}$/);
+		expect(await findProjectByKey(db, p.publicKey)).toMatchObject({
+			secret: false,
+		});
+		expect(await findProjectByKey(db, second ?? "")).toMatchObject({
+			project: { id: p.id, hasSecretKey: true },
+			secret: true,
+		});
+		expect(await findProjectByKey(db, first ?? "")).toBeUndefined();
+	});
+
+	it("never returns the hash, and only the owner can rotate", async () => {
+		const p = await createProject(db, "alice", "Hash");
+		await rotateSecretKey(db, "alice", p.id);
+		expect(await rotateSecretKey(db, "bob", p.id)).toBeUndefined();
+		const read = await getProject(db, "alice", p.id);
+		expect(read).not.toHaveProperty("secretKeyHash");
+		expect(JSON.stringify(await listProjects(db, "alice"))).not.toMatch(
+			/[0-9a-f]{64}/,
+		);
+	});
+
+	it("needs a secret key before restricting estimates", async () => {
+		const p = await createProject(db, "alice", "Restrict");
+		await expect(setRestrictEstimates(db, "alice", p.id, true)).rejects.toThrow(
+			RangeError,
+		);
+		await rotateSecretKey(db, "alice", p.id);
+		await setRestrictEstimates(db, "alice", p.id, true);
+		expect((await getProject(db, "alice", p.id))?.restrictEstimates).toBe(true);
 	});
 });

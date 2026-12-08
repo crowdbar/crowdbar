@@ -26,7 +26,11 @@ const ESTIMATE_TTL_S = 60;
 
 const app = new Hono<{
 	Bindings: Env;
-	Variables: { db: ReturnType<typeof createDb>; project: Project };
+	Variables: {
+		db: ReturnType<typeof createDb>;
+		project: Project;
+		secret: boolean;
+	};
 }>().basePath("/v1");
 
 // Browser apps on any origin call this API.
@@ -38,10 +42,11 @@ app.get("/health", (c) => c.json({ ok: true }));
 app.use(async (c, next) => {
 	const key = /^Bearer (\S+)$/.exec(c.req.header("Authorization") ?? "")?.[1];
 	const db = createDb(c.env.DB);
-	const project = key && (await findProjectByKey(db, key));
-	if (!project) return c.json({ error: "Missing or unknown project key" }, 401);
+	const found = key && (await findProjectByKey(db, key));
+	if (!found) return c.json({ error: "Missing or unknown project key" }, 401);
 	c.set("db", db);
-	c.set("project", project);
+	c.set("project", found.project);
+	c.set("secret", found.secret);
 	await next();
 });
 
@@ -94,7 +99,12 @@ app.get("/bars/:bar/estimate", async (c) => {
 	const segment = c.req.query("segment") ?? null;
 	const error = segment === null ? undefined : validateSegment(segment);
 	if (error) return c.json({ error }, 400);
-	// Looked up after the key check, and keyed by project, so no project ever reads another's entry.
+	if (c.var.project.restrictEstimates && !c.var.secret)
+		return c.json(
+			{ error: "This project's estimates need its secret key" },
+			403,
+		);
+	// Looked up after the key checks, and keyed by project, so no project ever reads another's entry.
 	// The cache is per data centre; a miss only costs one Durable Object call.
 	const cacheKey = `https://estimate.cache/${c.var.project.id}/${encodeURIComponent(bar)}${segment === null ? "" : `?segment=${encodeURIComponent(segment)}`}`;
 	const cached = await caches.default.match(cacheKey);

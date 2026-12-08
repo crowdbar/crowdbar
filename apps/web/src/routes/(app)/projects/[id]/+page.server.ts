@@ -2,7 +2,9 @@ import {
 	createBar,
 	getProject,
 	listBars,
+	rotateSecretKey,
 	setAllowedOrigins,
+	setRestrictEstimates,
 } from "@crowdbar/db";
 import { error, fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
@@ -16,6 +18,26 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 };
 
 export const actions: Actions = {
+	// The key is returned once, in this response only; only its hash is kept.
+	secretKey: async ({ locals, params }) => {
+		const ownerId = (locals.user as { id: string }).id;
+		const secretKey = await rotateSecretKey(locals.db, ownerId, params.id);
+		if (!secretKey) error(404, "Project not found");
+		return { action: "secretKey", secretKey };
+	},
+	restrict: async ({ locals, params, request }) => {
+		const restrict = (await request.formData()).get("restrict") === "on";
+		const ownerId = (locals.user as { id: string }).id;
+		if (!(await getProject(locals.db, ownerId, params.id)))
+			error(404, "Project not found");
+		try {
+			await setRestrictEstimates(locals.db, ownerId, params.id, restrict);
+		} catch (e) {
+			if (e instanceof RangeError)
+				return fail(400, { action: "restrict", error: e.message });
+			throw e;
+		}
+	},
 	origins: async ({ locals, params, request }) => {
 		const origins = String((await request.formData()).get("origins") ?? "");
 		const ownerId = (locals.user as { id: string }).id;

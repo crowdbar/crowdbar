@@ -415,17 +415,17 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 ## Task 13: Project can restrict who reads its estimates
 
-**Description:** Each project gets a secret key for server-side use, alongside its public key. A project setting "Restrict estimates" makes the estimate endpoint require the secret key; the public key can then still report runs but not read estimates. The dashboard explains the consequence: with the restriction on, browser and mobile apps must fetch estimates through the developer's own backend. The secret key is shown once at creation, stored hashed, and can be rotated.
+**Description:** Each project gets a secret key for server-side use, alongside its public key. A project setting "Restrict estimates" makes the estimate endpoint require the secret key; the public key can then still report runs but not read estimates. The dashboard explains the consequence: with the restriction on, browser and mobile apps must fetch estimates through the developer's own backend. The secret key is created on demand from the project page (so existing projects get one too), shown once, stored as a SHA-256 hash, and can be rotated. Restricting needs a secret key first.
 
 **Acceptance criteria:**
 
-- [ ] With the restriction on, an estimate request with the public key returns `403`, and the same request with the secret key returns the estimate; reporting runs with the public key still works
-- [ ] With the restriction off (the default), behaviour is unchanged from Task 8
-- [ ] A restricted estimate is never served from the edge cache to a request that lacks the secret key; rotating the secret key invalidates the old one immediately
+- [x] With the restriction on, an estimate request with the public key returns `403`, and the same request with the secret key returns the estimate; reporting runs with the public key still works
+- [x] With the restriction off (the default), behaviour is unchanged from Task 8
+- [x] A restricted estimate is never served from the edge cache to a request that lacks the secret key; rotating the secret key invalidates the old one immediately
 
 **Verification:**
 
-- [ ] Tests pass: `bun run --filter './apps/api' test` and `bun run --filter './apps/web' test`
+- [x] Tests pass: `bun run --filter './apps/api' test` and `bun run --filter './apps/web' test`
 - [ ] Manual check: toggle the setting on the preview and call the estimate endpoint with each key
 
 **Dependencies:** Task 8, Task 11

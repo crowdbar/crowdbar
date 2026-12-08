@@ -162,7 +162,7 @@ describe("API lookups", () => {
 		for (const p of ["b", "a"])
 			await addPhase(db, "carol", bar.id, { name: p, slug: p });
 
-		expect((await findProjectByKey(db, project.publicKey))?.id).toBe(
+		expect((await findProjectByKey(db, project.publicKey))?.project.id).toBe(
 			project.id,
 		);
 		expect(await findProjectByKey(db, "cb_pub_unknown")).toBeUndefined();

@@ -10,7 +10,10 @@ let { data, form } = $props();
 let slug = $state(untrack(() => form?.slug ?? ""));
 let slugEdited = untrack(() => slug !== "");
 
-const barError = $derived(form?.action === "origins" ? undefined : form?.error);
+const restrictError = $derived(
+	form?.action === "restrict" ? form.error : undefined,
+);
+const barError = $derived(form?.action ? undefined : form?.error);
 const originsError = $derived(
 	form?.action === "origins" ? form.error : undefined,
 );
@@ -24,6 +27,33 @@ const originsError = $derived(
 	<h2 class="font-semibold">Public key</h2>
 	<p class="text-sm text-gray-700">Use it in the SDK. It ships inside your app, so it is not a secret.</p>
 	<code class="block rounded bg-gray-100 p-3">{data.project.publicKey}</code>
+</section>
+
+<section class="mb-8 space-y-2">
+	<h2 class="font-semibold">Secret key</h2>
+	<p class="text-sm text-gray-700">For your own servers only; never put it in an app. It is shown once: Crowdbar keeps only a hash.</p>
+	{#if form?.action === "secretKey"}
+		<p class="text-sm font-medium">Copy it now, it will not be shown again:</p>
+		<code class="block rounded bg-gray-100 p-3">{form.secretKey}</code>
+	{/if}
+	<form method="POST" action="?/secretKey" use:enhance onsubmit={(e) => { if (data.project.hasSecretKey && !confirm("The current secret key will stop working at once. Continue?")) e.preventDefault(); }}>
+		<button class="rounded border px-4 py-2">{data.project.hasSecretKey ? "Rotate secret key" : "Create secret key"}</button>
+	</form>
+</section>
+
+<section class="mb-8 space-y-2">
+	<h2 class="font-semibold">Restrict estimates</h2>
+	<form method="POST" action="?/restrict" use:enhance={() => ({ update }) => update({ reset: false })} class="space-y-2">
+		<label class="flex items-center gap-2">
+			<input type="checkbox" name="restrict" checked={data.project.restrictEstimates} aria-describedby="restrict-help" />
+			<span>Only the secret key can read estimates</span>
+		</label>
+		<p id="restrict-help" class="text-sm text-gray-700">
+			The public key can still report runs. Browser and mobile apps then cannot read estimates themselves: fetch them from your own backend with the secret key and pass them on.
+		</p>
+		<button class="rounded border px-4 py-2">Save</button>
+	</form>
+	{#if restrictError}<p class="text-sm text-red-700">{restrictError}</p>{/if}
 </section>
 
 <section class="mb-8 space-y-2">

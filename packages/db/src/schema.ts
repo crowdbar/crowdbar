@@ -123,6 +123,12 @@ export const project = sqliteTable(
 		name: text("name").notNull(),
 		// Ships inside client apps, so it identifies the project but grants nothing secret.
 		publicKey: text("public_key").notNull().unique(),
+		// SHA-256 of the secret key, which is shown once and never stored in clear.
+		secretKeyHash: text("secret_key_hash").unique(),
+		// When set, only the secret key can read estimates.
+		restrictEstimates: integer("restrict_estimates", { mode: "boolean" })
+			.default(false)
+			.notNull(),
 		// Browser origins allowed to report runs; empty means any.
 		allowedOrigins: text("allowed_origins", { mode: "json" })
 			.$type<string[]>()

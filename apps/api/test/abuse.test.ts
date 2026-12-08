@@ -1,5 +1,10 @@
 import { env, exports } from "cloudflare:workers";
-import { createDb, setAllowedOrigins } from "@crowdbar/db";
+import {
+	createDb,
+	rotateSecretKey,
+	setAllowedOrigins,
+	setRestrictEstimates,
+} from "@crowdbar/db";
 import { describe, expect, it } from "vitest";
 import { base, seedProject } from "./seed";
 
@@ -60,5 +65,41 @@ describe("allowed origins", () => {
 		expect((await origin("https://evil.example")).status).toBe(403);
 		expect((await origin("https://app.example")).status).toBe(202);
 		expect((await post(seeded.key, {})).status).toBe(202);
+	});
+});
+
+describe("restricted estimates", () => {
+	it("serves the public key until restricted, then only the secret key, and a rotated key fails at once", async () => {
+		const seeded = await seedProject({ export: ["decode"] });
+		const db = createDb(env.DB);
+		await seeded.postRun({
+			bar: "export",
+			phases: [{ phase: "decode", ms: 100 }],
+		});
+		const read = (key: string) =>
+			exports.default.fetch(`${base}/bars/export/estimate`, {
+				headers: { Authorization: `Bearer ${key}` },
+			});
+		expect((await read(seeded.key)).status).toBe(200);
+
+		const secret =
+			(await rotateSecretKey(db, seeded.ownerId, seeded.projectId)) ?? "";
+		await setRestrictEstimates(db, seeded.ownerId, seeded.projectId, true);
+		// The public key's earlier read is in the cache; it must not be served from there.
+		expect((await read(seeded.key)).status).toBe(403);
+		const res = await read(secret);
+		expect(res.status).toBe(200);
+		expect(await res.json()).toMatchObject({ ready: true });
+		expect(
+			(
+				await seeded.postRun({
+					bar: "export",
+					phases: [{ phase: "decode", ms: 100 }],
+				})
+			).status,
+		).toBe(202);
+
+		await rotateSecretKey(db, seeded.ownerId, seeded.projectId);
+		expect((await read(secret)).status).toBe(401);
 	});
 });
