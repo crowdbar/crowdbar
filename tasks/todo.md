@@ -354,9 +354,9 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 ## Checkpoint B: End-to-end with a real project
 
-- [ ] All tests pass, all packages build
-- [ ] Full flow works locally: sign in → project → bar and phases → SDK reports → stats appear → next run shows an accurate bar (stats need the service binding, which previews do not have)
-- [ ] Review with human before proceeding
+- [x] All tests pass, all packages build
+- [x] Full flow works locally: sign in → project → bar and phases → SDK reports → stats appear → next run shows an accurate bar (stats need the service binding, which previews do not have)
+- [x] Review with human before proceeding
 
 ---
 
