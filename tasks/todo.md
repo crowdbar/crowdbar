@@ -375,7 +375,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 **Verification:**
 
 - [x] Tests pass: `bun run --filter './apps/api' test`
-- [ ] Manual check: inspect headers on two consecutive requests to the preview deployment
+- [x] Manual check: inspect headers on two consecutive requests to the preview deployment
 
 **Dependencies:** Task 8
 
