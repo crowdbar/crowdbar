@@ -33,6 +33,10 @@
 			"migrations_dir": "../../packages/db/migrations"
 		}
 	],
+	// Bar stats over RPC. Deliberately absent from previews: a Preview's service binding always reaches production.
+	"services": [
+		{ "binding": "API", "service": "crowdbar-api", "entrypoint": "Stats" }
+	],
 	// Previews inherit no bindings or vars. Secrets are set with `wrangler preview base-config secret put`.
 	"previews": {
 		"vars": {

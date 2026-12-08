@@ -1,5 +1,11 @@
 <script lang="ts">
 import { untrack } from "svelte";
+import {
+	formatMs,
+	type PhaseRow,
+	phaseRows,
+	runsNeeded,
+} from "#lib/bar-stats.js";
 import { sdkSnippet } from "#lib/sdk-snippet.js";
 import { slugify } from "#lib/slugify.js";
 import { enhance } from "$app/forms";
@@ -22,6 +28,15 @@ const snippet = $derived(
 );
 let copied = $state(false);
 
+const rows = $derived(
+	data.stats && phaseRows(data.bar.phases, data.stats.phases),
+);
+const needed = $derived(rows ? runsNeeded(rows, data.bar.minRuns) : 0);
+const hasRuns = $derived(
+	!!data.stats &&
+		(data.stats.phases.length > 0 || data.stats.segments.length > 0),
+);
+
 async function copy() {
 	await navigator.clipboard.writeText(snippet);
 	copied = true;
@@ -37,6 +52,41 @@ const errorFor = (action: string) =>
 <p class="mb-2 text-sm"><a href="/projects/{data.project.id}" class="underline">← {data.project.name}</a></p>
 <h1 class="text-2xl font-bold">{data.bar.name}</h1>
 <p class="mb-6 font-mono text-sm text-gray-700">{data.bar.slug}</p>
+
+{#snippet statsTable(caption: string, tableRows: PhaseRow[])}
+	<table class="w-full rounded border text-sm">
+		<caption class="sr-only">{caption}</caption>
+		<thead class="bg-gray-50 text-left">
+			<tr><th scope="col" class="p-2">Phase</th><th scope="col" class="p-2 text-right">Runs</th><th scope="col" class="p-2 text-right">p50</th><th scope="col" class="p-2 text-right">p90</th></tr>
+		</thead>
+		<tbody class="divide-y">
+			{#each tableRows as row (row.name)}
+				<tr><th scope="row" class="p-2 text-left font-normal">{row.name}</th><td class="p-2 text-right">{row.samples}</td><td class="p-2 text-right">{formatMs(row.p50)}</td><td class="p-2 text-right">{formatMs(row.p90)}</td></tr>
+			{/each}
+		</tbody>
+	</table>
+{/snippet}
+
+<section class="mb-8 space-y-3">
+	<h2 class="font-semibold">Stats</h2>
+	{#if !data.stats || !rows}
+		<p class="text-gray-700">Stats are unavailable here. Previews have no link to the API; locally, start the API with <code>wrangler dev</code>.</p>
+	{:else if !hasRuns}
+		<p class="text-gray-700">No runs yet. Report runs from your app with the <a href="#sdk-snippet" class="underline">SDK snippet</a> below.</p>
+	{:else}
+		{#if needed > 0}
+			<p class="text-sm">{needed} more {needed === 1 ? "run" : "runs"} needed before estimates are served (minimum {data.bar.minRuns}).</p>
+		{/if}
+		{@render statsTable("All runs", rows)}
+		{#each data.stats.segments as seg (seg.segment)}
+			<h3 class="pt-2 text-sm font-semibold">
+				Segment <code>{seg.segment}</code>
+				<span class="font-normal text-gray-700">· {seg.served ? "served directly" : "falls back to all runs"}</span>
+			</h3>
+			{@render statsTable(`Segment ${seg.segment}`, phaseRows(data.bar.phases, seg.phases))}
+		{/each}
+	{/if}
+</section>
 
 <section class="mb-8 space-y-3">
 	<h2 class="font-semibold">Phases</h2>
@@ -103,7 +153,7 @@ const errorFor = (action: string) =>
 	{#if errorFor("minRuns")}<p class="text-sm text-red-700">{errorFor("minRuns")}</p>{/if}
 </section>
 
-<section class="space-y-2">
+<section id="sdk-snippet" class="space-y-2">
 	<div class="flex items-center justify-between">
 		<h2 class="font-semibold">SDK snippet</h2>
 		<button onclick={copy} class="rounded border px-3 py-1 text-sm">{copied ? "Copied" : "Copy"}</button>

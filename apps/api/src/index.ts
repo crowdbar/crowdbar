@@ -1,3 +1,4 @@
+import { WorkerEntrypoint } from "cloudflare:workers";
 import {
 	createDb,
 	findBar,
@@ -9,6 +10,13 @@ import { cors } from "hono/cors";
 import type { PhaseDuration } from "./bar-object";
 
 export { BarObject } from "./bar-object";
+
+// Reached only through the dashboard's service binding, never over HTTP; the caller has already checked ownership.
+export class Stats extends WorkerEntrypoint<Env> {
+	bar(barId: string, minRuns: number) {
+		return this.env.BAR.getByName(barId).stats(minRuns);
+	}
+}
 
 const MAX_SEGMENT_LENGTH = 64;
 // Longer than any job a progress bar is shown for; anything beyond is a bug or abuse.

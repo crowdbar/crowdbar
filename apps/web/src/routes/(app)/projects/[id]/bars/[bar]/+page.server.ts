@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import {
 	addPhase,
 	getBar,
@@ -7,6 +8,7 @@ import {
 	setMinRuns,
 } from "@crowdbar/db";
 import { error, fail } from "@sveltejs/kit";
+import type { BarStats } from "#lib/bar-stats.js";
 import type { Actions, PageServerLoad, RequestEvent } from "./$types";
 
 async function loadBar({
@@ -42,9 +44,25 @@ function phaseIn(bar: { phases: { id: string }[] }, id: string) {
 	return id;
 }
 
+// Undefined in previews, and unreachable locally when the API's `wrangler dev` is not running.
+async function loadStats(barId: string, minRuns: number) {
+	const api = (
+		env as unknown as {
+			API?: { bar(id: string, minRuns: number): Promise<BarStats> };
+		}
+	).API;
+	if (!api) return null;
+	try {
+		return await api.bar(barId, minRuns);
+	} catch (e) {
+		console.error("Stats unavailable", e);
+		return null;
+	}
+}
+
 export const load: PageServerLoad = async (event) => {
 	const { project, bar } = await loadBar(event);
-	return { project, bar };
+	return { project, bar, stats: await loadStats(bar.id, bar.minRuns) };
 };
 
 export const actions: Actions = {

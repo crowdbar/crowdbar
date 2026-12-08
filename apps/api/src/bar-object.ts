@@ -14,6 +14,10 @@ export type Estimate = {
 	fallback: boolean;
 	phases: PhaseEstimate[];
 };
+export type BarStats = {
+	phases: PhaseEstimate[];
+	segments: { segment: string; phases: PhaseEstimate[]; served: boolean }[];
+};
 
 // Bounds storage per bar; runs with a new segment past this count towards the global histogram only.
 export const MAX_SEGMENTS = 100;
@@ -116,14 +120,35 @@ export class BarObject extends DurableObject<Env> {
 	}
 
 	private estimateFrom(segment: string | null, minSamples: number) {
-		const phases = this.histograms(segment).map(({ phase, histogram }) => ({
+		const phases = this.summaries(segment);
+		const ready = isReady(phases, minSamples);
+		return { ready, phases: ready ? phases : [] };
+	}
+
+	private summaries(segment: string | null): PhaseEstimate[] {
+		return this.histograms(segment).map(({ phase, histogram }) => ({
 			phase,
 			p50: Math.round(quantile(histogram, 0.5)),
 			p90: Math.round(quantile(histogram, 0.9)),
 			samples: count(histogram),
 		}));
-		const ready =
-			phases.length > 0 && phases.every((p) => p.samples >= minSamples);
-		return { ready, phases: ready ? phases : [] };
 	}
+
+	// Everything the dashboard shows, ready or not; `served` says whether a segment gets its own estimate.
+	stats(minSamples = 1): BarStats {
+		const segments = this.ctx.storage.sql
+			.exec<{ segment: string }>(
+				"SELECT DISTINCT segment FROM segment_histograms ORDER BY segment",
+			)
+			.toArray()
+			.map(({ segment }) => {
+				const phases = this.summaries(segment);
+				return { segment, phases, served: isReady(phases, minSamples) };
+			});
+		return { phases: this.summaries(null), segments };
+	}
+}
+
+function isReady(phases: PhaseEstimate[], minSamples: number) {
+	return phases.length > 0 && phases.every((p) => p.samples >= minSamples);
 }

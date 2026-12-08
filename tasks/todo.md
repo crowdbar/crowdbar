@@ -301,25 +301,26 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 ## Task 9: Dashboard shows per-phase stats for a bar
 
-**Description:** The bar page shows, per phase, sample count, p50 and p90, and whether the minimum sample count has been reached. The dashboard reads this from the bar's Durable Object through a service binding to the API Worker.
+**Description:** The bar page shows, per phase, sample count, p50 and p90, and whether the minimum sample count has been reached. The dashboard reads this from the bar's Durable Object over RPC to the API Worker's `Stats` entrypoint, through a service binding. Previews have no such binding (it would reach production), so there the page says stats are unavailable; the manual check runs locally.
 
 **Acceptance criteria:**
 
-- [ ] Stats match what the public estimate endpoint returns for the same bar
-- [ ] A bar with no runs shows an empty state with the SDK snippet, not zeros; a bar below its minimum-runs setting shows how many runs are still needed
-- [ ] Stats are only visible to the project's owner
-- [ ] Per-segment stats: each segment is listed with its run count, p50 and p90 per phase, and whether it is served directly or falls back to the global estimate
+- [x] Stats match what the public estimate endpoint returns for the same bar
+- [x] A bar with no runs shows an empty state with the SDK snippet, not zeros; a bar below its minimum-runs setting shows how many runs are still needed
+- [x] Stats are only visible to the project's owner
+- [x] Per-segment stats: each segment is listed with its run count, p50 and p90 per phase, and whether it is served directly or falls back to the global estimate
 
 **Verification:**
 
-- [ ] Tests pass: `bun run --filter './apps/web' test`
-- [ ] Manual check: run the demo, refresh the bar page, compare figures
+- [x] Tests pass: `bun run --filter './apps/web' test`
+- [x] Manual check (local, API under `wrangler dev` and web under `vite dev`): run the demo, refresh the bar page, compare figures
+- [ ] On the `main` preview the bar page shows that stats are unavailable, and nothing else breaks
 
 **Dependencies:** Task 8
 
 **Files likely touched:**
 
-- `apps/api/src/routes/internal-stats.ts`
+- `apps/api/src/index.ts`, `apps/api/src/bar-object.ts`, `apps/web/wrangler.jsonc`
 - `apps/web/src/routes/(app)/projects/[project]/bars/[bar]/+page.server.ts`, `+page.svelte`
 
 **Estimated scope:** Small
@@ -354,7 +355,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 ## Checkpoint B: End-to-end with a real project
 
 - [ ] All tests pass, all packages build
-- [ ] Full flow works on the preview deployment: sign in → project → bar and phases → SDK reports → stats appear → next run shows an accurate bar
+- [ ] Full flow works locally: sign in → project → bar and phases → SDK reports → stats appear → next run shows an accurate bar (stats need the service binding, which previews do not have)
 - [ ] Review with human before proceeding
 
 ---
