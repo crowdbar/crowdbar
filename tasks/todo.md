@@ -368,13 +368,13 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 **Acceptance criteria:**
 
-- [ ] A second estimate request within the TTL is served from cache (verified by a response header)
-- [ ] A new estimate becomes visible no later than the TTL after the runs that changed it
-- [ ] Responses for different keys, bars and segments never share a cache entry
+- [x] A second estimate request within the TTL is served from cache (verified by a response header)
+- [x] A new estimate becomes visible no later than the TTL after the runs that changed it
+- [x] Responses for different keys, bars and segments never share a cache entry
 
 **Verification:**
 
-- [ ] Tests pass: `bun run --filter './apps/api' test`
+- [x] Tests pass: `bun run --filter './apps/api' test`
 - [ ] Manual check: inspect headers on two consecutive requests to the preview deployment
 
 **Dependencies:** Task 8

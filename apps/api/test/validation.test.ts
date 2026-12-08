@@ -131,17 +131,18 @@ describe("estimates", () => {
 	});
 
 	it("honours the bar's minimum-runs setting", async () => {
+		// Two bars rather than one read before and after, since estimates are cached.
 		const { postRun, getEstimate } = await seedProject(
-			{ export: ["decode"] },
+			{ two: ["decode"], three: ["decode"] },
 			{ minRuns: 3 },
 		);
-		const ready = async () =>
-			((await (await getEstimate("export")).json()) as { ready: boolean })
-				.ready;
-		for (const ms of [10, 20]) await postRun(run("export", [["decode", ms]]));
-		expect(await ready()).toBe(false);
-		await postRun(run("export", [["decode", 30]]));
-		expect(await ready()).toBe(true);
+		const ready = async (bar: string) =>
+			((await (await getEstimate(bar)).json()) as { ready: boolean }).ready;
+		for (const ms of [10, 20]) await postRun(run("two", [["decode", ms]]));
+		for (const ms of [10, 20, 30])
+			await postRun(run("three", [["decode", ms]]));
+		expect(await ready("two")).toBe(false);
+		expect(await ready("three")).toBe(true);
 	});
 
 	it("keeps two projects with the same bar slug fully separate", async () => {

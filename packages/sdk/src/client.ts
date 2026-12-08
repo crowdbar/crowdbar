@@ -17,6 +17,8 @@ export type CrowdbarOptions = {
 export type StartOptions = { segment?: string };
 
 const LISTENER_INTERVAL_MS = 100;
+// Used when the API sends no max-age.
+const DEFAULT_TTL_MS = 60_000;
 
 export class Crowdbar {
 	private readonly key: string;
@@ -25,7 +27,10 @@ export class Crowdbar {
 	private readonly fetch: typeof fetch;
 	readonly now: () => number;
 	// shortcut: in-memory only, lost on page reload; persist (e.g. localStorage) if cold starts matter.
-	private readonly cache = new Map<string, EstimatePhase[]>();
+	private readonly cache = new Map<
+		string,
+		{ phases: EstimatePhase[]; expires: number }
+	>();
 	private readonly warnedBars = new Set<string>();
 
 	constructor(options: CrowdbarOptions) {
@@ -43,12 +48,12 @@ export class Crowdbar {
 	// Never rejects: without an estimate the run still works and reports, with ready: false.
 	async start(bar: string, options: StartOptions = {}): Promise<Run> {
 		const cacheKey = JSON.stringify([bar, options.segment ?? null]);
-		let estimate = this.cache.get(cacheKey);
-		if (!estimate) {
-			estimate = await this.fetchEstimate(bar, options.segment);
-			if (estimate) this.cache.set(cacheKey, estimate);
+		let cached = this.cache.get(cacheKey);
+		if (!cached || cached.expires <= this.now()) {
+			cached = await this.fetchEstimate(bar, options.segment);
+			if (cached) this.cache.set(cacheKey, cached);
 		}
-		return new Run(this, bar, options.segment, estimate ?? null);
+		return new Run(this, bar, options.segment, cached?.phases ?? null);
 	}
 
 	private async fetchEstimate(bar: string, segment?: string) {
@@ -68,7 +73,13 @@ export class Crowdbar {
 			const valid = phases.every(
 				(p) => typeof p.phase === "string" && Number.isFinite(p.p50),
 			);
-			return valid && phases.length > 0 ? phases : undefined;
+			if (!valid || phases.length === 0) return undefined;
+			// Same lifetime as the API's edge cache, so a fresher copy would not exist anyway.
+			const maxAge = /max-age=(\d+)/.exec(
+				res.headers.get("Cache-Control") ?? "",
+			);
+			const ttl = maxAge ? Number(maxAge[1]) * 1000 : DEFAULT_TTL_MS;
+			return { phases, expires: this.now() + ttl };
 		} catch {
 			return undefined;
 		}

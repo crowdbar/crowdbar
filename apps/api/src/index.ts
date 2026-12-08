@@ -21,6 +21,8 @@ export class Stats extends WorkerEntrypoint<Env> {
 const MAX_SEGMENT_LENGTH = 64;
 // Longer than any job a progress bar is shown for; anything beyond is a bug or abuse.
 const MAX_PHASE_MS = 7 * 24 * 60 * 60 * 1000;
+// How stale an estimate may be; the SDK keeps its local copy for the same time.
+const ESTIMATE_TTL_S = 60;
 
 const app = new Hono<{
 	Bindings: Env;
@@ -84,6 +86,15 @@ app.get("/bars/:bar/estimate", async (c) => {
 	const segment = c.req.query("segment") ?? null;
 	const error = segment === null ? undefined : validateSegment(segment);
 	if (error) return c.json({ error }, 400);
+	// Looked up after the key check, and keyed by project, so no project ever reads another's entry.
+	// The cache is per data centre; a miss only costs one Durable Object call.
+	const cacheKey = `https://estimate.cache/${c.var.project.id}/${encodeURIComponent(bar)}${segment === null ? "" : `?segment=${encodeURIComponent(segment)}`}`;
+	const cached = await caches.default.match(cacheKey);
+	if (cached) {
+		const hit = new Response(cached.body, cached);
+		hit.headers.set("Crowdbar-Cache", "hit");
+		return hit;
+	}
 	const found = await findBar(c.var.db, c.var.project.id, bar);
 	if (!found) return c.json({ error: `Unknown bar "${bar}"` }, 404);
 	const estimate = await c.env.BAR.getByName(found.id).estimate(
@@ -94,13 +105,20 @@ app.get("/bars/:bar/estimate", async (c) => {
 	const phases = found.phases.flatMap(
 		(p) => estimate.phases.find((e) => e.phase === p.slug) ?? [],
 	);
-	return c.json({
-		bar,
-		segment,
-		fallback: estimate.fallback,
-		ready: estimate.ready,
-		phases,
-	});
+	const res = c.json(
+		{
+			bar,
+			segment,
+			fallback: estimate.fallback,
+			ready: estimate.ready,
+			phases,
+		},
+		200,
+		{ "Cache-Control": `max-age=${ESTIMATE_TTL_S}` },
+	);
+	await caches.default.put(cacheKey, res.clone());
+	res.headers.set("Crowdbar-Cache", "miss");
+	return res;
 });
 
 function validateSegment(segment: unknown): string | undefined {

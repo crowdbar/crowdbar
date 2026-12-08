@@ -117,6 +117,19 @@ describe("Crowdbar", () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 
+	it("fetches again once the API's max-age has passed", async () => {
+		const { crowdbar, fetch, tick } = setup(async () =>
+			Response.json(estimate, { headers: { "Cache-Control": "max-age=60" } }),
+		);
+		await crowdbar.start("export");
+		tick(59_999);
+		await crowdbar.start("export");
+		expect(fetch).toHaveBeenCalledTimes(1);
+		tick(1);
+		await crowdbar.start("export");
+		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+
 	it("asks for the segment's estimate and caches each segment separately", async () => {
 		const { crowdbar, fetch } = setup(ok);
 		await crowdbar.start("export", { segment: "mobile" });
