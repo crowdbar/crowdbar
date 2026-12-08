@@ -389,7 +389,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 ## Task 12: Abuse protection on ingestion
 
-**Description:** Rate-limit `POST /v1/runs` per key and per client. Reject durations outside 0 ms to 7 days (0 stays allowed: an instant or skipped phase is legitimate; done with run validation). Limits per minute and per Cloudflare location: 1,000 runs per key, 30 per client, where a client is a SHA-256 of its IP and the project, used only as a rate-limit counter name. Let a project set an allowed-origins list in the dashboard, enforced by the API. No IP addresses are stored.
+**Description:** Rate-limit `POST /v1/runs` per key and per client. Reject durations outside 0 ms to 7 days (0 stays allowed: an instant or skipped phase is legitimate; done with run validation). Limits are counted in each bar's Durable Object, in memory, over fixed one-minute windows: 1,000 runs per bar and 30 per client of the bar, where a client is a SHA-256 of its IP and the project, never written anywhere. (Cloudflare's rate limiting binding was tried first and never limited anything on the preview, 2026-12-08.) Let a project set an allowed-origins list in the dashboard, enforced by the API. No IP addresses are stored.
 
 **Acceptance criteria:**
 

@@ -18,6 +18,14 @@ function post(key: string, headers: Record<string, string>) {
 }
 
 describe("rate limits", () => {
+	it("caps a bar at 1,000 runs a minute across all clients", async () => {
+		const bar = env.BAR.getByName(crypto.randomUUID());
+		const run = [{ phase: "a", ms: 1 }];
+		for (let i = 0; i < 1000; i++)
+			expect(await bar.report(run, null, null)).toBe(true);
+		expect(await bar.report(run, null, `client-${Math.random()}`)).toBe(false);
+	});
+
 	it("answers 429 past 30 runs a minute from one client, without counting them", async () => {
 		const seeded = await seedProject({ export: ["decode"] });
 		const statuses = [];

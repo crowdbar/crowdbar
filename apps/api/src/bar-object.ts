@@ -21,9 +21,15 @@ export type BarStats = {
 
 // Bounds storage per bar; runs with a new segment past this count towards the global histogram only.
 export const MAX_SEGMENTS = 100;
+// Runs accepted per minute for the whole bar, and for one client of the bar.
+export const BAR_RUNS_PER_MINUTE = 1000;
+export const CLIENT_RUNS_PER_MINUTE = 30;
 
 // One instance per bar. Keeps a histogram per phase, never raw runs.
 export class BarObject extends DurableObject<Env> {
+	// In memory only, so client hashes are never written; an eviction just resets the window.
+	private window = { start: 0, total: 0, clients: new Map<string, number>() };
+
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
 		ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS phase_histograms (
@@ -58,8 +64,29 @@ export class BarObject extends DurableObject<Env> {
 		}));
 	}
 
+	// Fixed one-minute windows; false means the run is over a limit and not counted.
+	private admit(client: string | null) {
+		const now = Date.now();
+		if (now - this.window.start >= 60_000)
+			this.window = { start: now, total: 0, clients: new Map() };
+		const used = client === null ? 0 : (this.window.clients.get(client) ?? 0);
+		if (
+			this.window.total >= BAR_RUNS_PER_MINUTE ||
+			used >= CLIENT_RUNS_PER_MINUTE
+		)
+			return false;
+		this.window.total++;
+		if (client !== null) this.window.clients.set(client, used + 1);
+		return true;
+	}
+
 	// Synchronous SQL with no await in between, so a run is applied atomically.
-	report(phases: PhaseDuration[], segment: string | null = null): void {
+	report(
+		phases: PhaseDuration[],
+		segment: string | null = null,
+		client: string | null = null,
+	): boolean {
+		if (!this.admit(client)) return false;
 		const sql = this.ctx.storage.sql;
 		const global = this.merged(null, phases);
 		for (const { phase, histogram } of global) {
@@ -71,7 +98,7 @@ export class BarObject extends DurableObject<Env> {
 				histogram,
 			);
 		}
-		if (segment === null || !this.acceptsSegment(segment)) return;
+		if (segment === null || !this.acceptsSegment(segment)) return true;
 		for (const { phase, histogram } of this.merged(segment, phases)) {
 			sql.exec(
 				`INSERT INTO segment_histograms (segment, phase, position, histogram)
@@ -82,6 +109,7 @@ export class BarObject extends DurableObject<Env> {
 				histogram,
 			);
 		}
+		return true;
 	}
 
 	// The stored histograms for these phases with the run's durations added, serialised.

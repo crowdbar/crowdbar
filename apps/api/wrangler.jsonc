@@ -11,19 +11,6 @@
 		"bindings": [{ "name": "BAR", "class_name": "BarObject" }]
 	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["BarObject"] }],
-	// Runs per minute and per Cloudflare location: per project key, and per client within a key.
-	"ratelimits": [
-		{
-			"name": "KEY_LIMITER",
-			"namespace_id": "1001",
-			"simple": { "limit": 1000, "period": 60 }
-		},
-		{
-			"name": "CLIENT_LIMITER",
-			"namespace_id": "1002",
-			"simple": { "limit": 30, "period": 60 }
-		}
-	],
 	// Projects, bars and phases, written by the dashboard.
 	"d1_databases": [
 		{
@@ -35,19 +22,6 @@
 	],
 	// Previews inherit no bindings; each Preview gets its own Durable Object storage.
 	"previews": {
-		// Own namespaces, so preview traffic never counts against production limits.
-		"ratelimits": [
-			{
-				"name": "KEY_LIMITER",
-				"namespace_id": "1003",
-				"simple": { "limit": 1000, "period": 60 }
-			},
-			{
-				"name": "CLIENT_LIMITER",
-				"namespace_id": "1004",
-				"simple": { "limit": 30, "period": 60 }
-			}
-		],
 		"durable_objects": {
 			"bindings": [{ "name": "BAR", "class_name": "BarObject" }]
 		},

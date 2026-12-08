@@ -51,14 +51,6 @@ app.post("/runs", async (c) => {
 	// Only browsers send Origin; server-side callers cannot be told apart, so they always pass.
 	if (origin && allowed.length > 0 && !allowed.includes(origin))
 		return c.json({ error: `Origin ${origin} may not report runs` }, 403);
-	if (
-		!(await withinLimits(
-			c.env,
-			c.var.project.id,
-			c.req.header("cf-connecting-ip"),
-		))
-	)
-		return c.json({ error: "Too many runs, try again in a minute" }, 429);
 	const body = await c.req.json().catch(() => undefined);
 	const error = validateRun(body);
 	if (error) return c.json({ error }, 400);
@@ -87,10 +79,13 @@ app.post("/runs", async (c) => {
 				422,
 			);
 	// Addressed by bar id, so two projects with the same slug never share histograms.
-	await c.env.BAR.getByName(found.id).report(
+	const accepted = await c.env.BAR.getByName(found.id).report(
 		counted.map(({ phase, ms }) => ({ phase, ms })),
 		segment ?? null,
+		await clientId(c.var.project.id, c.req.header("cf-connecting-ip")),
 	);
+	if (!accepted)
+		return c.json({ error: "Too many runs, try again in a minute" }, 429);
 	return c.json({ ignored }, 202);
 });
 
@@ -134,20 +129,14 @@ app.get("/bars/:bar/estimate", async (c) => {
 	return res;
 });
 
-// The client is a hash of its IP and the project, used only as a rate-limit counter name and never stored.
-async function withinLimits(
-	env: Env,
-	projectId: string,
-	ip: string | undefined,
-) {
-	if (!(await env.KEY_LIMITER.limit({ key: projectId })).success) return false;
-	if (!ip) return true;
+// A hash of the IP and the project, used only to count runs in the bar's memory and never stored.
+async function clientId(projectId: string, ip: string | undefined) {
+	if (!ip) return null;
 	const digest = await crypto.subtle.digest(
 		"SHA-256",
 		new TextEncoder().encode(`${projectId}:${ip}`),
 	);
-	const client = btoa(String.fromCharCode(...new Uint8Array(digest)));
-	return (await env.CLIENT_LIMITER.limit({ key: client })).success;
+	return btoa(String.fromCharCode(...new Uint8Array(digest)));
 }
 
 function validateSegment(segment: unknown): string | undefined {
