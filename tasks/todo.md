@@ -314,7 +314,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 - [x] Tests pass: `bun run --filter './apps/web' test`
 - [x] Manual check (local, API under `wrangler dev` and web under `vite dev`): run the demo, refresh the bar page, compare figures
-- [ ] On the `main` preview the bar page shows that stats are unavailable, and nothing else breaks
+- [x] On the `main` preview the bar page shows that stats are unavailable, and nothing else breaks
 
 **Dependencies:** Task 8
 
