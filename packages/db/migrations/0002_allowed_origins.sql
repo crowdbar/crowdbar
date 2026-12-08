@@ -1,0 +1,1 @@
+ALTER TABLE `project` ADD `allowed_origins` text DEFAULT '[]' NOT NULL;

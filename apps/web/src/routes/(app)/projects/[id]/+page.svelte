@@ -9,6 +9,11 @@ let { data, form } = $props();
 // Seeded once from a failed no-JS submission; afterwards the input owns it.
 let slug = $state(untrack(() => form?.slug ?? ""));
 let slugEdited = untrack(() => slug !== "");
+
+const barError = $derived(form?.action === "origins" ? undefined : form?.error);
+const originsError = $derived(
+	form?.action === "origins" ? form.error : undefined,
+);
 </script>
 
 <svelte:head><title>{data.project.name} · Crowdbar</title></svelte:head>
@@ -21,6 +26,22 @@ let slugEdited = untrack(() => slug !== "");
 	<code class="block rounded bg-gray-100 p-3">{data.project.publicKey}</code>
 </section>
 
+<section class="mb-8 space-y-2">
+	<h2 class="font-semibold">Allowed origins</h2>
+	<p class="text-sm text-gray-700">
+		Websites allowed to report runs with this key, one per line, like <code>https://app.example.com</code>. Leave empty to allow any.
+		Requests without an origin (servers, desktop and mobile apps) are always accepted.
+	</p>
+	<form method="POST" action="?/origins" use:enhance={() => ({ update }) => update({ reset: false })} class="space-y-2">
+		<label>
+			<span class="sr-only">Allowed origins</span>
+			<textarea name="origins" rows="3" class="w-full rounded border px-3 py-2 font-mono text-sm" aria-invalid={originsError ? "true" : undefined} aria-describedby={originsError ? "origins-error" : undefined}>{form?.action === "origins" ? form.origins : data.project.allowedOrigins.join("\n")}</textarea>
+		</label>
+		<button class="rounded border px-4 py-2">Save</button>
+	</form>
+	{#if originsError}<p id="origins-error" class="text-sm text-red-700">{originsError}</p>{/if}
+</section>
+
 <section class="space-y-4">
 	<h2 class="font-semibold">Bars</h2>
 	<form method="POST" action="?/createBar" use:enhance class="flex flex-wrap items-end gap-3">
@@ -30,11 +51,11 @@ let slugEdited = untrack(() => slug !== "");
 		</label>
 		<label class="flex-1">
 			<span class="block text-sm">Slug (used in the SDK)</span>
-			<input name="slug" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]*" placeholder="video-export" value={slug} oninput={(e) => { slug = e.currentTarget.value; slugEdited = slug !== ""; }} class="w-full rounded border px-3 py-2 font-mono" aria-invalid={form?.error ? "true" : undefined} aria-describedby={form?.error ? "bar-error" : undefined} />
+			<input name="slug" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]*" placeholder="video-export" value={slug} oninput={(e) => { slug = e.currentTarget.value; slugEdited = slug !== ""; }} class="w-full rounded border px-3 py-2 font-mono" aria-invalid={barError ? "true" : undefined} aria-describedby={barError ? "bar-error" : undefined} />
 		</label>
 		<button class="rounded bg-black px-4 py-2 text-white">Add bar</button>
 	</form>
-	{#if form?.error}<p id="bar-error" class="text-sm text-red-700">{form.error}</p>{/if}
+	{#if barError}<p id="bar-error" class="text-sm text-red-700">{barError}</p>{/if}
 
 	{#if data.bars.length === 0}
 		<p class="text-gray-700">No bars yet. A bar is one progress bar in your app, made of ordered phases.</p>

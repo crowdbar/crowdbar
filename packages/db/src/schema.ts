@@ -123,6 +123,11 @@ export const project = sqliteTable(
 		name: text("name").notNull(),
 		// Ships inside client apps, so it identifies the project but grants nothing secret.
 		publicKey: text("public_key").notNull().unique(),
+		// Browser origins allowed to report runs; empty means any.
+		allowedOrigins: text("allowed_origins", { mode: "json" })
+			.$type<string[]>()
+			.default(sql`'[]'`)
+			.notNull(),
 		createdAt: integer("created_at", { mode: "timestamp_ms" })
 			.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
 			.notNull(),

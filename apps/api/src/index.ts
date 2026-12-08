@@ -46,6 +46,19 @@ app.use(async (c, next) => {
 });
 
 app.post("/runs", async (c) => {
+	const origin = c.req.header("Origin");
+	const allowed = c.var.project.allowedOrigins;
+	// Only browsers send Origin; server-side callers cannot be told apart, so they always pass.
+	if (origin && allowed.length > 0 && !allowed.includes(origin))
+		return c.json({ error: `Origin ${origin} may not report runs` }, 403);
+	if (
+		!(await withinLimits(
+			c.env,
+			c.var.project.id,
+			c.req.header("cf-connecting-ip"),
+		))
+	)
+		return c.json({ error: "Too many runs, try again in a minute" }, 429);
 	const body = await c.req.json().catch(() => undefined);
 	const error = validateRun(body);
 	if (error) return c.json({ error }, 400);
@@ -120,6 +133,22 @@ app.get("/bars/:bar/estimate", async (c) => {
 	res.headers.set("Crowdbar-Cache", "miss");
 	return res;
 });
+
+// The client is a hash of its IP and the project, used only as a rate-limit counter name and never stored.
+async function withinLimits(
+	env: Env,
+	projectId: string,
+	ip: string | undefined,
+) {
+	if (!(await env.KEY_LIMITER.limit({ key: projectId })).success) return false;
+	if (!ip) return true;
+	const digest = await crypto.subtle.digest(
+		"SHA-256",
+		new TextEncoder().encode(`${projectId}:${ip}`),
+	);
+	const client = btoa(String.fromCharCode(...new Uint8Array(digest)));
+	return (await env.CLIENT_LIMITER.limit({ key: client })).success;
+}
 
 function validateSegment(segment: unknown): string | undefined {
 	if (

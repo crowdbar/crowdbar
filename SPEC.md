@@ -52,7 +52,7 @@ Rules for the phases of a run:
 { "ignored": ["resize"] }
 ```
 
-Responses: `202` accepted, with `ignored` (empty when every phase is known); `400` malformed body; `401` unknown key; `404` unknown bar; `422` no reported phase is defined by the bar, or a counted duration is out of bounds; `429` rate limited.
+Responses: `202` accepted, with `ignored` (empty when every phase is known); `400` malformed body; `401` unknown key; `403` the request comes from a browser origin outside the project's allowed origins; `404` unknown bar; `422` no reported phase is defined by the bar, or a counted duration is out of bounds; `429` rate limited.
 
 ### Read an estimate
 

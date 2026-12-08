@@ -6,6 +6,7 @@ export type Db = ReturnType<typeof createDb>;
 export type Project = typeof schema.project.$inferSelect;
 
 export const MAX_PROJECT_NAME_LENGTH = 100;
+export const MAX_ALLOWED_ORIGINS = 20;
 
 export function createDb(d1: D1Database) {
 	return drizzle(d1, { schema });
@@ -52,4 +53,32 @@ export async function getProject(db: Db, ownerId: string, id: string) {
 		.from(schema.project)
 		.where(and(eq(schema.project.id, id), eq(schema.project.ownerId, ownerId)));
 	return found;
+}
+
+// Exact origins such as https://app.example.com, as browsers send them in the Origin header.
+export async function setAllowedOrigins(
+	db: Db,
+	ownerId: string,
+	projectId: string,
+	origins: string[],
+) {
+	const unique = [...new Set(origins.map((o) => o.trim()).filter(Boolean))];
+	if (unique.length > MAX_ALLOWED_ORIGINS)
+		throw new RangeError(`At most ${MAX_ALLOWED_ORIGINS} origins`);
+	for (const origin of unique) {
+		const url = URL.parse(origin);
+		if (!url || !/^https?:$/.test(url.protocol) || url.origin !== origin)
+			throw new RangeError(
+				`"${origin}" is not an origin like https://app.example.com`,
+			);
+	}
+	await db
+		.update(schema.project)
+		.set({ allowedOrigins: unique })
+		.where(
+			and(
+				eq(schema.project.id, projectId),
+				eq(schema.project.ownerId, ownerId),
+			),
+		);
 }

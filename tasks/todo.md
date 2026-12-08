@@ -389,17 +389,17 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 ## Task 12: Abuse protection on ingestion
 
-**Description:** Rate-limit `POST /v1/runs` per key and per client. Reject durations outside sane bounds (non-positive, or above a per-request maximum). Let a project set an allowed-origins list in the dashboard, enforced by the API. No IP addresses are stored.
+**Description:** Rate-limit `POST /v1/runs` per key and per client. Reject durations outside 0 ms to 7 days (0 stays allowed: an instant or skipped phase is legitimate; done with run validation). Limits per minute and per Cloudflare location: 1,000 runs per key, 30 per client, where a client is a SHA-256 of its IP and the project, used only as a rate-limit counter name. Let a project set an allowed-origins list in the dashboard, enforced by the API. No IP addresses are stored.
 
 **Acceptance criteria:**
 
-- [ ] Exceeding the rate limit returns `429` and the run is not counted
-- [ ] Out-of-bounds durations return `422` and do not alter the histogram
-- [ ] With an origin allow-list set, a request from another origin is rejected
+- [x] Exceeding the rate limit returns `429` and the run is not counted
+- [x] Out-of-bounds durations return `422` and do not alter the histogram
+- [x] With an origin allow-list set, a request from another origin is rejected
 
 **Verification:**
 
-- [ ] Tests pass: `bun run --filter './apps/api' test`
+- [x] Tests pass: `bun run --filter './apps/api' test`
 - [ ] Manual check: flood the preview endpoint with a loop and confirm `429`
 
 **Dependencies:** Task 8

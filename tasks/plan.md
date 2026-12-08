@@ -38,6 +38,7 @@ Crowdbar is a crowdsourced progress bar timing API. A developer creates a projec
 
   It only helps when one hidden factor slows every phase, and segments fix that case better. When phases vary independently, a run's pace so far is noise, and scaling by it made estimates worse (+3.1 points in normal mode, +6.2 with independent phases). Segments are the remedy for context-dependent durations.
 
+- **Ingestion is rate limited with Cloudflare's rate limiting binding, per key and per client** (owner decision, 2026-12-08). A client is a SHA-256 of its IP and the project id, passed only as the counter name and never written anywhere, so no IP address is stored; without it, anyone holding a public key could use up a project's whole budget. Counts are approximate and per location, which is enough against abuse. The allowed-origins list only stops other websites' browsers: requests without an `Origin` header always pass.
 - **Aggregation maths is a pure package (`packages/core`)** with no Cloudflare dependency, so it is unit-testable and portable.
 - **Estimates are cached at the edge** with a short TTL.
 - **The SDK never blocks the host app.** Local cache, safe fallback, fire-and-forget reports.

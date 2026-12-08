@@ -39,6 +39,8 @@ export async function seedProject(
 	const auth = { Authorization: `Bearer ${project.publicKey}` };
 	return {
 		key: project.publicKey,
+		projectId: project.id,
+		ownerId,
 		barIds: ids,
 		postRun: (body: unknown) =>
 			exports.default.fetch(`${base}/runs`, {

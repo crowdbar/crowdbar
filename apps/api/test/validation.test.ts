@@ -103,8 +103,9 @@ describe("phases", () => {
 		["negative", -1],
 		["longer than a week", 7 * 24 * 60 * 60 * 1000 + 1],
 	])("rejects a %s duration with 422", async (_, ms) => {
-		const { postRun } = await seedProject({ export: ["decode"] });
+		const { postRun, barIds } = await seedProject({ export: ["decode"] });
 		expect((await postRun(run("export", [["decode", ms]]))).status).toBe(422);
+		expect((await exports.Stats.bar(barIds.export, 1)).phases).toEqual([]);
 	});
 });
 

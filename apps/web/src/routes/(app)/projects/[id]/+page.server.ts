@@ -1,4 +1,9 @@
-import { createBar, getProject, listBars } from "@crowdbar/db";
+import {
+	createBar,
+	getProject,
+	listBars,
+	setAllowedOrigins,
+} from "@crowdbar/db";
 import { error, fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -11,6 +16,24 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 };
 
 export const actions: Actions = {
+	origins: async ({ locals, params, request }) => {
+		const origins = String((await request.formData()).get("origins") ?? "");
+		const ownerId = (locals.user as { id: string }).id;
+		if (!(await getProject(locals.db, ownerId, params.id)))
+			error(404, "Project not found");
+		try {
+			await setAllowedOrigins(
+				locals.db,
+				ownerId,
+				params.id,
+				origins.split("\n"),
+			);
+		} catch (e) {
+			if (e instanceof RangeError)
+				return fail(400, { action: "origins", origins, error: e.message });
+			throw e;
+		}
+	},
 	createBar: async ({ locals, params, request }) => {
 		const form = await request.formData();
 		const name = String(form.get("name") ?? "");

@@ -1,6 +1,12 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createDb, createProject, getProject, listProjects } from "../src";
+import {
+	createDb,
+	createProject,
+	getProject,
+	listProjects,
+	setAllowedOrigins,
+} from "../src";
 import { user } from "../src/schema";
 
 const db = createDb(env.DB);
@@ -43,5 +49,34 @@ describe("projects", () => {
 		["too long", "x".repeat(101)],
 	])("rejects a %s name", async (_, name) => {
 		await expect(createProject(db, "bob", name)).rejects.toThrow(RangeError);
+	});
+});
+
+describe("allowed origins", () => {
+	it("stores exact origins, trimmed and deduplicated, for the owner only", async () => {
+		const p = await createProject(db, "alice", "Origins");
+		await setAllowedOrigins(db, "alice", p.id, [
+			" https://app.example.com ",
+			"",
+			"https://app.example.com",
+			"http://localhost:5173",
+		]);
+		await setAllowedOrigins(db, "bob", p.id, []);
+		expect((await getProject(db, "alice", p.id))?.allowedOrigins).toEqual([
+			"https://app.example.com",
+			"http://localhost:5173",
+		]);
+	});
+
+	it.each([
+		"app.example.com",
+		"https://app.example.com/",
+		"https://app.example.com/path",
+		"ftp://app.example.com",
+	])("rejects %s", async (origin) => {
+		const p = await createProject(db, "alice", "Bad origin");
+		await expect(
+			setAllowedOrigins(db, "alice", p.id, [origin]),
+		).rejects.toThrow(RangeError);
 	});
 });
