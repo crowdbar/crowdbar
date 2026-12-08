@@ -1,4 +1,4 @@
-// Mirrors `BarStats` in apps/api/src/bar-object.ts, returned by the API's `Stats` entrypoint.
+// shortcut: copy of `BarStats` in apps/api/src/bar-object.ts, kept in sync by hand; type the binding from the API (wrangler types with both configs) if it drifts.
 export type PhaseStats = {
 	phase: string;
 	p50: number;

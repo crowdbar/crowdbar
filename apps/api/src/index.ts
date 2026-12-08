@@ -130,6 +130,7 @@ app.get("/bars/:bar/estimate", async (c) => {
 });
 
 // A hash of the IP and the project, used only to count runs in the bar's memory and never stored.
+// shortcut: one IPv6 address per client, so a client rotating addresses within its /64 escapes the per-client limit (the per-bar cap still holds); hash the /64 prefix if that abuse shows up.
 async function clientId(projectId: string, ip: string | undefined) {
 	if (!ip) return null;
 	const digest = await crypto.subtle.digest(
