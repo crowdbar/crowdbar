@@ -1,6 +1,6 @@
 [project]
 name = "crowdbar"
-version = "0.1.0"
+version = "0.1.1"
 description = "Accurate progress bars from crowdsourced phase timings (headless client for the Crowdbar API)"
 readme = "README.md"
 license = "MIT"
