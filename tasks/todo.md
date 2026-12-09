@@ -534,6 +534,6 @@ Checked on 2026-12-09 from fresh directories: `bun add crowdbar` and `uv add cro
 
 ## Checkpoint D: Launch ready
 
-- [ ] All acceptance criteria met across tasks
-- [ ] Open questions in `tasks/plan.md` all answered
+- [x] All acceptance criteria met across tasks (except Task 10b's, closed when it was dropped)
+- [x] Open questions in `tasks/plan.md` all answered
 - [ ] Final review with human
