@@ -1,3 +1,4 @@
+import { runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import {
 	createDb,
@@ -6,6 +7,7 @@ import {
 	setRestrictEstimates,
 } from "@crowdbar/db";
 import { describe, expect, it } from "vitest";
+import type { BarObject } from "../src/bar-object";
 import { base, seedProject } from "./seed";
 
 const run = { bar: "export", phases: [{ phase: "decode", ms: 100 }] };
@@ -24,11 +26,17 @@ function post(key: string, headers: Record<string, string>) {
 
 describe("rate limits", () => {
 	it("caps a bar at 1,000 runs a minute across all clients", async () => {
-		const bar = env.BAR.getByName(crypto.randomUUID());
 		const run = [{ phase: "a", ms: 1 }];
-		for (let i = 0; i < 1000; i++)
-			expect(await bar.report(run, null, null)).toBe(true);
-		expect(await bar.report(run, null, `client-${Math.random()}`)).toBe(false);
+		// Inside the object, so 1,000 calls cost no round trips.
+		const accepted = await runInDurableObject(
+			env.BAR.getByName(crypto.randomUUID()),
+			(bar: BarObject) => {
+				let n = 0;
+				for (let i = 0; i < 1001; i++) if (bar.report(run, null, `c${i}`)) n++;
+				return n;
+			},
+		);
+		expect(accepted).toBe(1000);
 	});
 
 	it("answers 429 past 30 runs a minute from one client, without counting them", async () => {
