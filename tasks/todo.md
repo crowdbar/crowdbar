@@ -426,7 +426,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 **Verification:**
 
 - [x] Tests pass: `bun run --filter './apps/api' test` and `bun run --filter './apps/web' test`
-- [ ] Manual check: toggle the setting on the preview and call the estimate endpoint with each key
+- [x] Manual check: toggle the setting on the preview and call the estimate endpoint with each key
 
 **Dependencies:** Task 8, Task 11
 

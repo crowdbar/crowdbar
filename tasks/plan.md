@@ -108,7 +108,7 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 
 - [x] Task 11: Edge caching of estimates
 - [x] Task 12: Abuse protection on ingestion
-- [ ] Task 13: Project can restrict who reads its estimates
+- [x] Task 13: Project can restrict who reads its estimates
 
 ### Checkpoint C: Safe to expose publicly
 
