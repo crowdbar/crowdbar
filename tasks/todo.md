@@ -440,9 +440,10 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 ## Checkpoint C: Safe to expose publicly
 
-- [ ] All tests pass, all packages build
-- [ ] Flooding and garbage-data attempts against the preview do not move estimates
-- [ ] Review with human before proceeding
+- [x] All tests pass, all packages build
+- [x] Flooding and garbage-data attempts against the preview do not move estimates
+  - Accepted with a reservation (owner, 2026-12-09): garbage data and runs over the limits are rejected (checked on the preview), but runs under the limits (30 a minute per client) still count, so a patient abuser can slowly shift an estimate. Public keys make full prevention impossible; allowed origins and server-side reporting with the secret key are the strong protections. Ageing or outlier rejection would change the estimate maths and needs real abuse cases first.
+- [x] Review with human before proceeding
 
 ---
 
