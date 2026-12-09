@@ -520,7 +520,7 @@ Checked on 2026-12-09 from fresh directories: `bun add crowdbar` and `uv add cro
 
 - [x] Build succeeds: `bun run build`
 - [x] Manual check: a person who has not seen the project follows the quickstart unaided
-  Done on 2026-12-09 by a fresh agent with no project context, from `crowdbar.dev/docs` only (given a key instead of signing in). Both SDKs worked; its doc findings are fixed in `42e7b71`. The full SDK reference it asked for is left for after launch.
+      Done on 2026-12-09 by a fresh agent with no project context, from `crowdbar.dev/docs` only (given a key instead of signing in). Both SDKs worked; its doc findings are fixed in `42e7b71`. The full SDK reference it asked for is left for after launch.
 
 **Dependencies:** Checkpoint C, Task 14, Task 15
 
