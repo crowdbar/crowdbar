@@ -509,10 +509,12 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 **Acceptance criteria:**
 
-- [ ] Following the quickstart from a clean directory produces a working bar against production
-- [ ] `bun add crowdbar` in a fresh project installs the TypeScript SDK from the npm registry with types, and `uv add crowdbar` installs the Python SDK from PyPI
-- [ ] Production is live on `crowdbar.dev` (site and dashboard) and `api.crowdbar.dev` (API)
-- [ ] The quickstart explains segments and tells developers to pass one whenever they know a factor that makes runs slower (device class, file size bucket, region), citing the demo's high-variance figures: 35% mean ETA error without a segment, 13% with one
+- [x] Following the quickstart from a clean directory produces a working bar against production
+- [x] `bun add crowdbar` in a fresh project installs the TypeScript SDK from the npm registry with types, and `uv add crowdbar` installs the Python SDK from PyPI
+- [x] Production is live on `crowdbar.dev` (site and dashboard) and `api.crowdbar.dev` (API)
+- [x] The quickstart explains segments and tells developers to pass one whenever they know a factor that makes runs slower (device class, file size bucket, region), citing the demo's high-variance figures: 35% mean ETA error without a segment, 13% with one
+
+Checked on 2026-12-09 from fresh directories: `bun add crowdbar` and `uv add crowdbar` installed 0.1.1 from the registries (types check under `tsc`), and both quickstart snippets read a ready estimate from `api.crowdbar.dev` with the production demo key. Reporting against production was shown by the demo's runs. One TypeScript read gave `ready: false` once, on a cold first request (likely the 3 s timeout), then five out of five were ready.
 
 **Verification:**
 

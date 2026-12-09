@@ -10,7 +10,8 @@ export type CrowdbarOptions = {
 	baseUrl?: string;
 	// How long start() waits for an estimate before giving up.
 	timeoutMs?: number;
-	fetch?: typeof fetch;
+	// A plain signature, not typeof fetch, so wrappers type-check under Bun's types too.
+	fetch?: (input: string, init?: RequestInit) => Promise<Response>;
 	now?: () => number;
 };
 
@@ -24,7 +25,7 @@ export class Crowdbar {
 	private readonly key: string;
 	private readonly baseUrl: string;
 	private readonly timeoutMs: number;
-	private readonly fetch: typeof fetch;
+	private readonly fetch: NonNullable<CrowdbarOptions["fetch"]>;
 	readonly now: () => number;
 	// shortcut: in-memory only, lost on page reload; persist (e.g. localStorage) if cold starts matter.
 	private readonly cache = new Map<
