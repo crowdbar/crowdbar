@@ -10,10 +10,18 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
+from importlib.metadata import PackageNotFoundError, version
 
 from crowdbar.progress import compute_progress, js_round
 
 log = logging.getLogger("crowdbar")
+
+try:
+    _VERSION = version("crowdbar")
+except PackageNotFoundError:
+    _VERSION = "0"
+# Cloudflare rejects urllib's default User-Agent (error 1010), so every request names the SDK.
+USER_AGENT = f"crowdbar-python/{_VERSION}"
 
 # Used when the API sends no max-age.
 DEFAULT_TTL_MS = 60_000
@@ -62,7 +70,7 @@ class Crowdbar:
         return self._clock()
 
     def _headers(self) -> dict:
-        return {"Authorization": f"Bearer {self.key}"}
+        return {"Authorization": f"Bearer {self.key}", "User-Agent": USER_AGENT}
 
     def _estimate(self, bar: str, segment: str | None) -> list[dict] | None:
         cached = self._cache.get((bar, segment))

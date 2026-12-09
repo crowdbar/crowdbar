@@ -26,6 +26,10 @@ def test_sends_one_report_with_the_key_from_a_background_thread(clock):
     method, url, headers, _ = api.requests[-1]
     assert (method, url) == ("POST", "https://api.test/v1/runs")
     assert headers["Authorization"] == "Bearer cb_pub_test"
+    # Cloudflare rejects urllib's default User-Agent (error 1010), so the SDK names itself.
+    assert all(
+        h["User-Agent"].startswith("crowdbar-python/") for _, _, h, _ in api.requests
+    )
     post_thread = next(t for m, t in threads if m == "POST")
     assert post_thread is not threading.main_thread()
 

@@ -490,7 +490,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 - [x] Tests pass: `uv run pytest` in `packages/sdk-python`
 - [x] Build succeeds: `uv build` produces a wheel that installs in a clean virtual environment
-- [ ] Manual check: run a sample script against the preview API and see the run in the dashboard
+- [x] Manual check: run a sample script against the preview API and see the run counted (2026-12-09: samples 43 → 44 on `demo-normal`; the preview dashboard has no stats, so checked on the estimate). It found that Cloudflare rejects urllib's default User-Agent with error 1010, so the SDK now sends `crowdbar-python/<version>`
 
 **Dependencies:** Task 8, Task 13
 

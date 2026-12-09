@@ -115,7 +115,7 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 ### Phase 4: Launch
 
 - [x] Task 14: Project deletion and privacy page
-- [ ] Task 15: Python SDK that reports phases and reads estimates
+- [x] Task 15: Python SDK that reports phases and reads estimates
 - [ ] Task 16: Landing page, quickstart docs and package publishing
 
 ### Checkpoint D: Launch ready
