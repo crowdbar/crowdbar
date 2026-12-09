@@ -149,3 +149,19 @@ export async function setAllowedOrigins(
 			),
 		);
 }
+
+// Bars and phases go with it (ON DELETE CASCADE); the caller wipes the bars' histograms first.
+export async function deleteProject(
+	db: Db,
+	ownerId: string,
+	projectId: string,
+) {
+	await db
+		.delete(schema.project)
+		.where(
+			and(
+				eq(schema.project.id, projectId),
+				eq(schema.project.ownerId, ownerId),
+			),
+		);
+}

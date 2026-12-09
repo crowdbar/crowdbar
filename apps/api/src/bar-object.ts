@@ -32,13 +32,17 @@ export class BarObject extends DurableObject<Env> {
 
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
-		ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS phase_histograms (
+		this.createTables();
+	}
+
+	private createTables() {
+		this.ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS phase_histograms (
 			phase TEXT PRIMARY KEY,
 			position INTEGER NOT NULL,
 			histogram TEXT NOT NULL
 		)`);
 		// The global histograms stay in phase_histograms; this table holds the per-segment ones.
-		ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS segment_histograms (
+		this.ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS segment_histograms (
 			segment TEXT NOT NULL,
 			phase TEXT NOT NULL,
 			position INTEGER NOT NULL,
@@ -160,6 +164,12 @@ export class BarObject extends DurableObject<Env> {
 			p90: Math.round(quantile(histogram, 0.9)),
 			samples: count(histogram),
 		}));
+	}
+
+	// Erases every histogram, for a deleted bar (whose id is never reused); the empty tables stay.
+	async wipe() {
+		await this.ctx.storage.deleteAll();
+		this.createTables();
 	}
 
 	// Everything the dashboard shows, ready or not; `served` says whether a segment gets its own estimate.

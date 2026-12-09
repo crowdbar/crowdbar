@@ -10,6 +10,9 @@ let { data, form } = $props();
 let slug = $state(untrack(() => form?.slug ?? ""));
 let slugEdited = untrack(() => slug !== "");
 
+const deleteError = $derived(
+	form?.action === "deleteProject" ? form.error : undefined,
+);
 const restrictError = $derived(
 	form?.action === "restrict" ? form.error : undefined,
 );
@@ -99,4 +102,17 @@ const originsError = $derived(
 			{/each}
 		</ul>
 	{/if}
+</section>
+
+<section class="mt-8 space-y-2">
+	<h2 class="font-semibold">Delete project</h2>
+	<p class="text-sm text-gray-700">Removes the project, its bars and every stored timing. Both keys stop working at once. This cannot be undone.</p>
+	<form method="POST" action="?/deleteProject" class="flex flex-wrap items-end gap-3">
+		<label class="flex-1">
+			<span class="block text-sm">Type <strong>{data.project.name}</strong> to confirm</span>
+			<input name="confirmName" required autocomplete="off" class="w-full rounded border px-3 py-2" aria-invalid={deleteError ? "true" : undefined} aria-describedby={deleteError ? "delete-error" : undefined} />
+		</label>
+		<button class="rounded border border-red-700 px-4 py-2 text-red-700">Delete project</button>
+	</form>
+	{#if deleteError}<p id="delete-error" class="text-sm text-red-700">{deleteError}</p>{/if}
 </section>

@@ -1,4 +1,5 @@
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
+import { createDb, deleteProject } from "@crowdbar/db";
 import { describe, expect, it } from "vitest";
 import { seedProject } from "./seed";
 
@@ -57,5 +58,28 @@ describe("Stats entrypoint", () => {
 			phases: [],
 			segments: [],
 		});
+	});
+});
+
+describe("deleting a bar", () => {
+	it("empties its histograms, and a deleted project's key gets 401", async () => {
+		const doomed = await seedProject({ gone: ["a"] });
+		await doomed.postRun({
+			bar: "gone",
+			segment: "s",
+			phases: [{ phase: "a", ms: 5 }],
+		});
+		await exports.Stats.deleteBar(doomed.barIds.gone);
+		expect(await exports.Stats.bar(doomed.barIds.gone, 1)).toEqual({
+			phases: [],
+			segments: [],
+		});
+
+		await deleteProject(createDb(env.DB), doomed.ownerId, doomed.projectId);
+		const res = await doomed.postRun({
+			bar: "gone",
+			phases: [{ phase: "a", ms: 5 }],
+		});
+		expect(res.status).toBe(401);
 	});
 });

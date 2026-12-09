@@ -451,17 +451,17 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 ## Task 14: Project deletion and privacy page
 
-**Description:** A developer can delete a bar or a whole project; this removes its D1 rows and the stored histograms. A privacy page states what is collected (durations, segment labels) and what is not (IP addresses, user identifiers).
+**Description:** A developer can delete a bar or a whole project; this removes its D1 rows and the stored histograms (wiped first, over the `Stats` entrypoint's `deleteBar`). Previews have no service binding, so there only the D1 rows go and the orphaned histograms stay, unreachable since bar ids are never reused. A privacy page states what is collected (durations, segment labels) and what is not (IP addresses, user identifiers).
 
 **Acceptance criteria:**
 
-- [ ] After deleting a project, its key returns `401` and its Durable Object storage is empty
-- [ ] Deletion requires typing the project name to confirm
-- [ ] The privacy page matches actual behaviour (checked against API logging configuration)
+- [x] After deleting a project, its key returns `401` and its Durable Object storage is empty
+- [x] Deletion requires typing the project name to confirm
+- [x] The privacy page matches actual behaviour (checked against API logging configuration)
 
 **Verification:**
 
-- [ ] Tests pass: `bun run test`
+- [x] Tests pass: `bun run test`
 - [ ] Manual check: delete a project on the preview and call the API with its old key
 
 **Dependencies:** Task 9

@@ -161,3 +161,11 @@ const errorFor = (action: string) =>
 	<pre class="overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>{snippet}</code></pre>
 	<p class="text-sm text-gray-700">Install with <code>bun add crowdbar</code> (or your package manager).</p>
 </section>
+
+<section class="mt-8 space-y-2">
+	<h2 class="font-semibold">Delete bar</h2>
+	<p class="text-sm text-gray-700">Removes the bar, its phases and every stored timing. Apps still reporting to it get an unknown-bar error.</p>
+	<form method="POST" action="?/deleteBar" onsubmit={(e) => { if (!confirm(`Delete ${data.bar.name} and all its timings?`)) e.preventDefault(); }}>
+		<button class="rounded border border-red-700 px-4 py-2 text-red-700">Delete bar</button>
+	</form>
+</section>

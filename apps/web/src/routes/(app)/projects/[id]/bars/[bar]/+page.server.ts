@@ -1,14 +1,14 @@
-import { env } from "cloudflare:workers";
 import {
 	addPhase,
+	deleteBar,
 	getBar,
 	getProject,
 	movePhase,
 	renamePhase,
 	setMinRuns,
 } from "@crowdbar/db";
-import { error, fail } from "@sveltejs/kit";
-import type { BarStats } from "#lib/bar-stats.js";
+import { error, fail, redirect } from "@sveltejs/kit";
+import { api } from "#lib/server/api.js";
 import type { Actions, PageServerLoad, RequestEvent } from "./$types";
 
 async function loadBar({
@@ -44,13 +44,8 @@ function phaseIn(bar: { phases: { id: string }[] }, id: string) {
 	return id;
 }
 
-// Undefined in previews, and unreachable locally when the API's `wrangler dev` is not running.
+// Null in previews, and when the API's `wrangler dev` is not running locally.
 async function loadStats(barId: string, minRuns: number) {
-	const api = (
-		env as unknown as {
-			API?: { bar(id: string, minRuns: number): Promise<BarStats> };
-		}
-	).API;
 	if (!api) return null;
 	try {
 		return await api.bar(barId, minRuns);
@@ -66,6 +61,13 @@ export const load: PageServerLoad = async (event) => {
 };
 
 export const actions: Actions = {
+	deleteBar: async (event) => {
+		const { ownerId, project, bar } = await loadBar(event);
+		// Histograms first: if that fails the bar is still listed, so deleting again retries.
+		await api?.deleteBar(bar.id);
+		await deleteBar(event.locals.db, ownerId, bar.id);
+		redirect(303, `/projects/${project.id}`);
+	},
 	minRuns: async (event) => {
 		const { ownerId, bar } = await loadBar(event);
 		const minRuns = String(

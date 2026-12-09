@@ -11,10 +11,13 @@ import type { PhaseDuration } from "./bar-object";
 
 export { BarObject } from "./bar-object";
 
-// Reached only through the dashboard's service binding, never over HTTP; the caller has already checked ownership.
+// The dashboard's door to bar storage: reached only through its service binding, never over HTTP; the caller has already checked ownership.
 export class Stats extends WorkerEntrypoint<Env> {
 	bar(barId: string, minRuns: number) {
 		return this.env.BAR.getByName(barId).stats(minRuns);
+	}
+	deleteBar(barId: string) {
+		return this.env.BAR.getByName(barId).wipe();
 	}
 }
 

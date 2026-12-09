@@ -11,3 +11,5 @@ let { children }: LayoutProps = $props();
 </svelte:head>
 
 {@render children()}
+
+<footer class="mx-auto max-w-2xl p-6 text-sm text-gray-700"><a href="/privacy" class="underline">Privacy</a></footer>

@@ -1,5 +1,6 @@
 import {
 	createBar,
+	deleteProject,
 	getProject,
 	listBars,
 	rotateSecretKey,
@@ -7,6 +8,7 @@ import {
 	setRestrictEstimates,
 } from "@crowdbar/db";
 import { error, fail, redirect } from "@sveltejs/kit";
+import { api } from "#lib/server/api.js";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -18,6 +20,24 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 };
 
 export const actions: Actions = {
+	deleteProject: async ({ locals, params, request }) => {
+		const confirmName = String(
+			(await request.formData()).get("confirmName") ?? "",
+		);
+		const ownerId = (locals.user as { id: string }).id;
+		const project = await getProject(locals.db, ownerId, params.id);
+		if (!project) error(404, "Project not found");
+		if (confirmName !== project.name)
+			return fail(400, {
+				action: "deleteProject",
+				error: "Type the project name exactly to delete it",
+			});
+		// Histograms first: if that fails the project still exists, so deleting again retries.
+		for (const bar of await listBars(locals.db, ownerId, project.id))
+			await api?.deleteBar(bar.id);
+		await deleteProject(locals.db, ownerId, project.id);
+		redirect(303, "/projects");
+	},
 	// The key is returned once, in this response only; only its hash is kept.
 	secretKey: async ({ locals, params }) => {
 		const ownerId = (locals.user as { id: string }).id;

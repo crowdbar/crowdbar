@@ -1,10 +1,13 @@
 import { env } from "cloudflare:workers";
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
 	addPhase,
 	createBar,
 	createDb,
 	createProject,
+	deleteBar,
+	deleteProject,
 	findBar,
 	findProjectByKey,
 	getBar,
@@ -13,7 +16,7 @@ import {
 	renamePhase,
 	setMinRuns,
 } from "../src";
-import { user } from "../src/schema";
+import { phase, user } from "../src/schema";
 
 const db = createDb(env.DB);
 let projectId: string;
@@ -172,5 +175,37 @@ describe("API lookups", () => {
 		expect(found?.phases.map((p) => p.slug)).toEqual(["b", "a"]);
 		// A bar is only found inside its own project.
 		expect(await findBar(db, projectId, "lookup")).toBeUndefined();
+	});
+});
+
+describe("deletion", () => {
+	it("deletes a bar with its phases, for the owner only", async () => {
+		const bar = await createBar(db, "carol", projectId, {
+			name: "Gone",
+			slug: "gone",
+		});
+		await addPhase(db, "carol", bar.id, { name: "a", slug: "a" });
+		await expect(deleteBar(db, "dave", bar.id)).rejects.toThrow();
+		await deleteBar(db, "carol", bar.id);
+		expect(await findBar(db, projectId, "gone")).toBeUndefined();
+		expect(
+			await db.select().from(phase).where(eq(phase.barId, bar.id)),
+		).toEqual([]);
+	});
+
+	it("deletes a project with its bars, so its key is unknown, for the owner only", async () => {
+		const project = await createProject(db, "carol", "Doomed");
+		const bar = await createBar(db, "carol", project.id, {
+			name: "b",
+			slug: "b",
+		});
+		await deleteProject(db, "dave", project.id);
+		expect(await findProjectByKey(db, project.publicKey)).toBeDefined();
+		await deleteProject(db, "carol", project.id);
+		expect(await findProjectByKey(db, project.publicKey)).toBeUndefined();
+		expect(await findBar(db, project.id, "b")).toBeUndefined();
+		expect(
+			await db.select().from(phase).where(eq(phase.barId, bar.id)),
+		).toEqual([]);
 	});
 });

@@ -193,3 +193,9 @@ export async function movePhase(
 			.where(eq(schema.phase.id, neighbour.id)),
 	]);
 }
+
+// Phases go with it (ON DELETE CASCADE); the caller wipes the bar's histograms first.
+export async function deleteBar(db: Db, ownerId: string, barId: string) {
+	await ownedBar(db, ownerId, barId);
+	await db.delete(schema.bar).where(eq(schema.bar.id, barId));
+}
