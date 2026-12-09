@@ -1,0 +1,59 @@
+name: Publish SDKs
+
+# Manual only, from main. Trusted publishing (OIDC): no token is stored anywhere.
+# Each package version can be published once; bump the version before running again.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Which SDK to publish
+        type: choice
+        options: [npm, pypi]
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    if: inputs.package == 'npm' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run build
+      # The one place npm is used (owner decision, 2026-12-09): bun publish cannot do trusted publishing.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm install -g npm@11
+      - run: npm publish --access public
+
+  pypi:
+    if: inputs.package == 'pypi' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/sdk-python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.10"
+      - run: uv run pytest
+      - run: uv build
+      - run: uv publish
