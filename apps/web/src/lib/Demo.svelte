@@ -10,10 +10,8 @@ import {
 	type Tick,
 } from "#lib/simulated-job.js";
 
-// shortcut: defaults to the preview API; switch to the SDK default (api.crowdbar.dev) at launch.
-const API =
-	import.meta.env.VITE_CROWDBAR_API ??
-	"https://main-crowdbar-api.nifle.workers.dev/v1";
+// Unset means the SDK default, the production API; the preview and local dev set their own.
+const API = import.meta.env.VITE_CROWDBAR_API;
 // A public key, baked in at build time; the project needs the bars listed in the notice below.
 const KEY = import.meta.env.VITE_CROWDBAR_KEY ?? "";
 const MODES: Mode[] = ["normal", "high-variance", "independent"];

@@ -75,7 +75,8 @@ jobs:
           command: preview --name main
       - run: bun run --filter './apps/web' build
         env:
-          # A public key for the preview's demo project, not a secret.
+          # The preview's demo project and API; public values, not secrets.
+          VITE_CROWDBAR_API: https://main-crowdbar-api.nifle.workers.dev/v1
           VITE_CROWDBAR_KEY: cb_pub_ncSJR6albuMhbvdocxATNQ-L
       - name: Deploy web
         uses: cloudflare/wrangler-action@v4
@@ -115,10 +116,10 @@ jobs:
           packageManager: bun
           workingDirectory: apps/api
           command: deploy
-      # No VITE_CROWDBAR_KEY yet: the demo runs in local mode until production has a demo project.
       - run: bun run --filter './apps/web' build
         env:
-          VITE_CROWDBAR_API: https://api.crowdbar.dev/v1
+          # The production demo project's public key, not a secret; the demo uses the SDK's default API.
+          VITE_CROWDBAR_KEY: cb_pub_w_DekztA_tZ3nu3F7GX_ftWp
       # GitHub secret names cannot start with GITHUB_, so they are renamed here; the file never leaves the runner.
       - name: Write web secrets
         run: |
