@@ -477,19 +477,19 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 ## Task 15: Python SDK that reports phases and reads estimates
 
-**Description:** A headless Python library in `packages/sdk-python`, MIT licensed, published to PyPI as `crowdbar`, for server-side jobs, scripts and CLIs. It mirrors the TypeScript SDK's behaviour with context managers (`with crowdbar.run("bar") as run:` and `with run.phase("decode"):`), exposes progress and remaining time, and accepts either a public or a secret key. No runtime dependencies (standard library only), Python 3.10 or later. Tooling is uv, pytest and ruff, with its own CI job; it is not part of the Bun workspace.
+**Description:** A headless Python library in `packages/sdk-python`, MIT licensed, published to PyPI as `crowdbar`, for server-side jobs, scripts and CLIs. It mirrors the TypeScript SDK's behaviour with context managers (`with crowdbar.run("bar") as run:` and `with run.phase("decode"):`), exposes progress and remaining time, and accepts either a public or a secret key. No runtime dependencies (standard library only), Python 3.10 or later. A job that raises inside `with crowdbar.run(...)` reports nothing, since its timings would skew the estimate; the error still reaches the caller. Shared contract cases live in `fixtures/sdk-contract.json`. Tooling is uv, pytest and ruff, with its own CI job; it is not part of the Bun workspace.
 
 **Acceptance criteria:**
 
-- [ ] A complete run produces exactly one `POST /v1/runs` with a duration for every phase, sent from a background thread
-- [ ] With the API unreachable or slow, the library raises nothing into the host code and adds no more than a short bounded delay at exit
-- [ ] The same contract test cases pass against the TypeScript and Python SDKs (shared JSON fixtures)
-- [ ] Like the TypeScript SDK, it logs one warning per bar when a `202` response lists `ignored` phases
+- [x] A complete run produces exactly one `POST /v1/runs` with a duration for every phase, sent from a background thread
+- [x] With the API unreachable or slow, the library raises nothing into the host code and adds no more than a short bounded delay at exit
+- [x] The same contract test cases pass against the TypeScript and Python SDKs (shared JSON fixtures)
+- [x] Like the TypeScript SDK, it logs one warning per bar when a `202` response lists `ignored` phases
 
 **Verification:**
 
-- [ ] Tests pass: `uv run pytest` in `packages/sdk-python`
-- [ ] Build succeeds: `uv build` produces a wheel that installs in a clean virtual environment
+- [x] Tests pass: `uv run pytest` in `packages/sdk-python`
+- [x] Build succeeds: `uv build` produces a wheel that installs in a clean virtual environment
 - [ ] Manual check: run a sample script against the preview API and see the run in the dashboard
 
 **Dependencies:** Task 8, Task 13

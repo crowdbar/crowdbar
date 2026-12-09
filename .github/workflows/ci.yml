@@ -28,6 +28,22 @@ jobs:
       - run: bun run test
       - run: bun run build
 
+  # Outside the Bun workspace; tested on the oldest supported Python.
+  python-sdk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/sdk-python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.10"
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run pytest
+      - run: uv build
+
   # The `main` preview acts as staging: every green push to main, or a manual run.
   preview:
     needs: check

@@ -1,0 +1,80 @@
+{
+	"estimate": [
+		{ "phase": "decode", "p50": 1000, "p90": 1500, "samples": 10 },
+		{ "phase": "encode", "p50": 3000, "p90": 5000, "samples": 10 }
+	],
+	"progress": [
+		{
+			"name": "nothing started",
+			"done": [],
+			"current": null,
+			"expected": { "progress": 0, "remainingMs": 4000 }
+		},
+		{
+			"name": "halfway through the first phase",
+			"done": [],
+			"current": { "phase": "decode", "ms": 500 },
+			"expected": { "progress": 0.125, "remainingMs": 3500 }
+		},
+		{
+			"name": "first phase done, second halfway",
+			"done": ["decode"],
+			"current": { "phase": "encode", "ms": 1500 },
+			"expected": { "progress": 0.625, "remainingMs": 1500 }
+		},
+		{
+			"name": "a phase overrunning its estimate holds at 95% of it",
+			"done": [],
+			"current": { "phase": "decode", "ms": 5000 },
+			"expected": { "progress": 0.2375, "remainingMs": 3000 }
+		},
+		{
+			"name": "every phase done still stops short of 1 before finishing",
+			"done": ["decode", "encode"],
+			"current": null,
+			"expected": { "progress": 0.99, "remainingMs": 0 }
+		}
+	],
+	"runs": [
+		{
+			"name": "one duration per phase, rounded half up like JavaScript",
+			"segment": null,
+			"steps": [["decode", 120.4], ["encode", 2.5]],
+			"report": {
+				"bar": "export",
+				"phases": [
+					{ "phase": "decode", "ms": 120 },
+					{ "phase": "encode", "ms": 3 }
+				]
+			}
+		},
+		{
+			"name": "a repeated phase adds up, in first-seen order",
+			"segment": null,
+			"steps": [["decode", 100], ["encode", 50], ["decode", 30]],
+			"report": {
+				"bar": "export",
+				"phases": [
+					{ "phase": "decode", "ms": 130 },
+					{ "phase": "encode", "ms": 50 }
+				]
+			}
+		},
+		{
+			"name": "the segment is sent with the run",
+			"segment": "gpu",
+			"steps": [["decode", 10]],
+			"report": {
+				"bar": "export",
+				"segment": "gpu",
+				"phases": [{ "phase": "decode", "ms": 10 }]
+			}
+		},
+		{
+			"name": "a run with no phase sends nothing",
+			"segment": null,
+			"steps": [],
+			"report": null
+		}
+	]
+}

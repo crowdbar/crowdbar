@@ -1,0 +1,25 @@
+[project]
+name = "crowdbar"
+version = "0.1.0"
+description = "Accurate progress bars from crowdsourced phase timings (headless client for the Crowdbar API)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Crowdbar contributors" }]
+requires-python = ">=3.10"
+# Standard library only, by design.
+dependencies = []
+
+[project.urls]
+Homepage = "https://crowdbar.dev"
+Repository = "https://github.com/crowdbar/crowdbar"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py310"
