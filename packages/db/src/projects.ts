@@ -165,3 +165,8 @@ export async function deleteProject(
 			),
 		);
 }
+
+// Projects, bars, phases, sessions and sign-in links go with it (ON DELETE CASCADE); the caller wipes histograms first.
+export async function deleteUser(db: Db, userId: string) {
+	await db.delete(schema.user).where(eq(schema.user.id, userId));
+}

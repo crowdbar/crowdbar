@@ -28,7 +28,7 @@
 
 	<section class="space-y-2">
 		<h2 class="font-semibold">Deletion</h2>
-		<p>Deleting a bar or a project in the dashboard erases its timings and settings at once, and its keys stop working. To delete your account, open an issue at <a href="https://github.com/crowdbar/crowdbar/issues" class="underline">github.com/crowdbar/crowdbar</a>.</p>
+		<p>Deleting a bar or a project in the dashboard erases its timings and settings at once, and its keys stop working. Deleting your account, from the Account page, also erases all your projects and your sign-in links.</p>
 	</section>
 
 	<section class="space-y-2">

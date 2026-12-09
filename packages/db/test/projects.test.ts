@@ -1,8 +1,10 @@
 import { env } from "cloudflare:workers";
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
 	createDb,
 	createProject,
+	deleteUser,
 	findProjectByKey,
 	getProject,
 	listProjects,
@@ -10,7 +12,7 @@ import {
 	setAllowedOrigins,
 	setRestrictEstimates,
 } from "../src";
-import { user } from "../src/schema";
+import { session, user } from "../src/schema";
 
 const db = createDb(env.DB);
 
@@ -120,5 +122,26 @@ describe("secret key and restricted estimates", () => {
 		await rotateSecretKey(db, "alice", p.id);
 		await setRestrictEstimates(db, "alice", p.id, true);
 		expect((await getProject(db, "alice", p.id))?.restrictEstimates).toBe(true);
+	});
+});
+
+describe("account deletion", () => {
+	it("removes the user with their projects and sessions", async () => {
+		await db
+			.insert(user)
+			.values({ id: "erin", name: "Erin", email: "erin@example.com" });
+		await db.insert(session).values({
+			id: "s1",
+			token: "t1",
+			userId: "erin",
+			expiresAt: new Date(Date.now() + 60_000),
+		});
+		const p = await createProject(db, "erin", "Erin's");
+		await deleteUser(db, "erin");
+		expect(await findProjectByKey(db, p.publicKey)).toBeUndefined();
+		expect(
+			await db.select().from(session).where(eq(session.userId, "erin")),
+		).toEqual([]);
+		expect(await db.select().from(user).where(eq(user.id, "erin"))).toEqual([]);
 	});
 });

@@ -457,6 +457,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 - [x] After deleting a project, its key returns `401` and its Durable Object storage is empty
 - [x] Deletion requires typing the project name to confirm
+- [x] A developer can delete their own account from the Account page (owner request, 2026-12-09), confirmed by typing their email: every bar's histograms are wiped, then the user row, with projects, sessions and sign-in links by cascade
 - [x] The privacy page matches actual behaviour (checked against API logging configuration)
 
 **Verification:**

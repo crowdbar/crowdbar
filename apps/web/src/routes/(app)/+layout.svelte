@@ -14,7 +14,7 @@ async function signOut() {
 	<header class="mb-8 flex items-center justify-between border-b pb-4">
 		<a href="/projects" class="font-bold">Crowdbar</a>
 		<div class="flex items-center gap-4 text-sm">
-			<span class="text-gray-700">{data.user.email}</span>
+			<a href="/account" class="text-gray-700 underline">{data.user.email}</a>
 			<button class="rounded border px-3 py-1" onclick={signOut}>Sign out</button>
 		</div>
 	</header>
