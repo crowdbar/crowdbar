@@ -34,7 +34,7 @@ export const actions: Actions = {
 			});
 		// Histograms first: if that fails the project still exists, so deleting again retries.
 		for (const bar of await listBars(locals.db, ownerId, project.id))
-			await api?.deleteBar(bar.id);
+			await api()?.deleteBar(bar.id);
 		await deleteProject(locals.db, ownerId, project.id);
 		redirect(303, "/projects");
 	},

@@ -46,9 +46,10 @@ function phaseIn(bar: { phases: { id: string }[] }, id: string) {
 
 // Null in previews, and when the API's `wrangler dev` is not running locally.
 async function loadStats(barId: string, minRuns: number) {
-	if (!api) return null;
+	const stats = api();
+	if (!stats) return null;
 	try {
-		return await api.bar(barId, minRuns);
+		return await stats.bar(barId, minRuns);
 	} catch (e) {
 		console.error("Stats unavailable", e);
 		return null;
@@ -64,7 +65,7 @@ export const actions: Actions = {
 	deleteBar: async (event) => {
 		const { ownerId, project, bar } = await loadBar(event);
 		// Histograms first: if that fails the bar is still listed, so deleting again retries.
-		await api?.deleteBar(bar.id);
+		await api()?.deleteBar(bar.id);
 		await deleteBar(event.locals.db, ownerId, bar.id);
 		redirect(303, `/projects/${project.id}`);
 	},
