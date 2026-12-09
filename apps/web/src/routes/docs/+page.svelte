@@ -5,25 +5,28 @@ const ts = `import { Crowdbar } from "crowdbar";
 const crowdbar = new Crowdbar({ key: "cb_pub_..." });
 const run = await crowdbar.start("video-export", { segment: "mobile" });
 
-run.onProgress(({ ready, progress, remainingMs }) => {
+const stop = run.onProgress(({ ready, progress, remainingMs }) => {
 	// draw your bar: progress goes from 0 to 1, remainingMs is null until ready
 });
 
 run.phase("decode"); // starts decode
 run.phase("encode"); // ends decode, starts encode
 run.phase("upload");
-run.finish(); // ends upload and sends the timings`;
+run.finish(); // ends upload, sends the timings and stops the updates
+// if the job fails instead: call stop() and never finish(), and nothing is sent`;
 
 const py = `from crowdbar import Crowdbar
 
-crowdbar = Crowdbar(key="cb_sec_...")
+crowdbar = Crowdbar(key="cb_pub_...")
 
-with crowdbar.run("video-export", segment="gpu") as run:
+with crowdbar.run("video-export", segment="mobile") as run:
     with run.phase("decode"):
-        decode()
+        decode()  # run.progress and run.remaining_ms are live: read them when you redraw
     with run.phase("encode"):
         encode()
-    print(run.progress, run.remaining_ms)`;
+    with run.phase("upload"):
+        upload()
+# leaving the block sends the timings; an exception inside it sends nothing`;
 
 const runBody = `POST https://api.crowdbar.dev/v1/runs
 Authorization: Bearer cb_pub_...
@@ -78,12 +81,14 @@ Authorization: Bearer cb_pub_...
 		<pre class="overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>{ts}</code></pre>
 		<h3 class="font-semibold">Python</h3>
 		<pre class="overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>{py}</code></pre>
-		<p class="text-sm text-gray-700">The first runs report timings; estimates start once a bar has its minimum number of runs (1 by default, set per bar). In Python, a job that raises inside <code>with crowdbar.run(...)</code> reports nothing, so failures do not skew the estimate.</p>
+		<p class="text-sm text-gray-700">The first runs report timings; estimates start once a bar has its minimum number of runs (1 by default, set per bar). A failed job should report nothing, so it does not skew the estimate: in TypeScript, never call <code>finish()</code>; in Python, an exception inside <code>with crowdbar.run(...)</code> does it for you.</p>
+		<p class="text-sm text-gray-700">In TypeScript, <code>onProgress</code> calls you on every phase change and every 100 ms until <code>finish()</code>, and returns a function that stops the updates (until then its timer keeps a script running). In Python, read the properties whenever you redraw. Progress stays below 100% until the run finishes, and moves ahead when a phase ends sooner than expected.</p>
+		<p class="text-sm text-gray-700"><code>start()</code> and <code>run()</code> wait at most 3 seconds for the estimate (<code>timeoutMs</code> in TypeScript, <code>timeout</code> in seconds in Python). Without one in time (a slow network, a wrong key or bar name, or too few runs yet), the run goes on with <code>ready</code> false and still reports.</p>
 	</section>
 
 	<section class="space-y-2">
 		<h2 class="text-xl font-semibold">Segments: pass one whenever you know what makes runs slower</h2>
-		<p>If some runs are slower for a reason your app knows (device class, file size bucket, region), pass that as a segment: <code>{'{ segment: "mobile" }'}</code> in TypeScript, <code>segment="gpu"</code> in Python. Each segment gets its own estimate, and falls back to the bar's overall estimate until it has enough runs.</p>
+		<p>If some runs are slower for a reason your app knows (device class, file size bucket, region), pass that as a segment: <code>{'{ segment: "mobile" }'}</code> in TypeScript, <code>segment="mobile"</code> in Python. Each segment gets its own estimate, and falls back to the bar's overall estimate until it has enough runs.</p>
 		<p>In the <a href="/demo" class="underline">demo</a>'s high-variance mode, where a hidden factor slows whole runs, the mean ETA error is <strong>35% without a segment and 13% with one</strong>. Keep labels short (1 to 64 characters, up to 100 per bar) and never put personal data in them.</p>
 	</section>
 

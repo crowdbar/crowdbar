@@ -5,9 +5,9 @@ Python client for [Crowdbar](https://crowdbar.dev): report how long each phase o
 ```python
 from crowdbar import Crowdbar
 
-crowdbar = Crowdbar(key="cb_sec_...")
+crowdbar = Crowdbar(key="cb_pub_...")
 
-with crowdbar.run("video-export", segment="gpu") as run:
+with crowdbar.run("video-export", segment="mobile") as run:
     with run.phase("decode"):
         decode()
     with run.phase("encode"):
