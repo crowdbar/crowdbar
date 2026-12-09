@@ -462,7 +462,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 **Verification:**
 
 - [x] Tests pass: `bun run test`
-- [ ] Manual check: delete a project on the preview and call the API with its old key
+- [x] Manual check: delete a project on the preview and call the API with its old key
 
 **Dependencies:** Task 9
 
