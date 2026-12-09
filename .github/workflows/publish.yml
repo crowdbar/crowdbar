@@ -1,7 +1,8 @@
 name: Publish SDKs
 
 # Manual only, from main. Trusted publishing (OIDC): no token is stored anywhere.
-# Each package version can be published once; bump the version before running again.
+# Each run bumps the version, publishes it, then commits the bump and tags it (sdk-js-v… or sdk-py-v…).
+# A commit pushed with the workflow token starts no other workflow, so the preview is not redeployed.
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +10,11 @@ on:
         description: Which SDK to publish
         type: choice
         options: [npm, pypi]
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
 
 permissions:
   contents: read
@@ -19,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: npm
     permissions:
-      contents: read
+      contents: write
       id-token: write
     defaults:
       run:
@@ -30,6 +36,7 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      - run: bun pm version ${{ inputs.bump }} --no-git-tag-version
       - run: bun run test
       - run: bun run build
       # The one place npm is used (owner decision, 2026-12-09): bun publish cannot do trusted publishing.
@@ -38,13 +45,22 @@ jobs:
           node-version: "24"
       - run: npm install -g npm@11
       - run: npm publish --access public
+      - name: Commit and tag the new version
+        run: |
+          version=$(jq -r .version package.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release the TypeScript SDK $version"
+          git pull --rebase origin main
+          git tag "sdk-js-v$version"
+          git push origin HEAD:main "sdk-js-v$version"
 
   pypi:
     if: inputs.package == 'pypi' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
-      contents: read
+      contents: write
       id-token: write
     defaults:
       run:
@@ -54,6 +70,16 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.10"
+      - run: uv version --bump ${{ inputs.bump }}
       - run: uv run pytest
       - run: uv build
       - run: uv publish
+      - name: Commit and tag the new version
+        run: |
+          version=$(uv version --short)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release the Python SDK $version"
+          git pull --rebase origin main
+          git tag "sdk-py-v$version"
+          git push origin HEAD:main "sdk-py-v$version"

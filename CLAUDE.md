@@ -22,7 +22,7 @@ Lint is Biome (`bun run lint`). Worker tests use `@cloudflare/vitest-plugin` (th
 
 ## Rules
 
-- Use **Bun** for everything: `bun install`, `bun add`, `bun run <script>`, `bunx`. Never npm, pnpm or yarn. One exception (owner decision, 2026-12-09): `npm publish` in `.github/workflows/publish.yml`, because only the npm CLI can publish with trusted publishing (no stored token, automatic provenance).
+- Use **Bun** for everything: `bun install`, `bun add`, `bun run <script>`, `bunx`. Never npm, pnpm or yarn. Never bump SDK versions by hand: the *Publish SDKs* workflow bumps, publishes, then commits and tags (`sdk-js-v…`, `sdk-py-v…`). One exception (owner decision, 2026-12-09): `npm publish` in `.github/workflows/publish.yml`, because only the npm CLI can publish with trusted publishing (no stored token, automatic provenance).
 - Tests run on Vitest: `bun run test`. Do not use `bun test` (Bun's own runner cannot run the Cloudflare Workers test pool).
 - Focused runs: `bun run --filter './apps/api' test`.
 - Before installing or configuring Wrangler, the Workers Vitest pool, Better Auth, Drizzle or shadcn-svelte, check their current official docs. APIs in this area change often.
