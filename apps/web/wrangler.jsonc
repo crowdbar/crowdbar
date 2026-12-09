@@ -8,7 +8,7 @@
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare"
 	},
-	// The top level is production, deployed only by .github/workflows/deploy-production.yml.
+	// The top level is production, deployed only by the production job in .github/workflows/ci.yml.
 	"routes": [{ "pattern": "crowdbar.dev", "custom_domain": true }],
 	"workers_dev": true,
 	"preview_urls": true,

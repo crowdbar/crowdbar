@@ -3,7 +3,7 @@
 	"name": "crowdbar-api",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-11-16",
-	// The top level is production, deployed only by .github/workflows/deploy-production.yml.
+	// The top level is production, deployed only by the production job in .github/workflows/ci.yml.
 	"routes": [{ "pattern": "api.crowdbar.dev", "custom_domain": true }],
 	"workers_dev": true,
 	"preview_urls": true,
