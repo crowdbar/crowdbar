@@ -1,7 +1,19 @@
 {
 	"name": "crowdbar",
-	"version": "0.0.0",
-	"private": true,
+	"version": "0.1.0",
+	"description": "Accurate progress bars from crowdsourced phase timings (headless client for the Crowdbar API)",
+	"keywords": [
+		"progress",
+		"progress-bar",
+		"eta",
+		"timing"
+	],
+	"homepage": "https://crowdbar.dev/docs",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/crowdbar/crowdbar.git",
+		"directory": "packages/sdk"
+	},
 	"license": "MIT",
 	"type": "module",
 	"main": "dist/index.js",
@@ -22,6 +34,7 @@
 		}
 	},
 	"files": [
-		"dist"
+		"dist",
+		"src"
 	]
 }

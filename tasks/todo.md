@@ -516,7 +516,7 @@ Figures (2026-11-16): mean ETA error as a share of run duration, averaged over 5
 
 **Verification:**
 
-- [ ] Build succeeds: `bun run build`
+- [x] Build succeeds: `bun run build`
 - [ ] Manual check: a person who has not seen the project follows the quickstart unaided
 
 **Dependencies:** Checkpoint C, Task 14, Task 15
