@@ -106,7 +106,7 @@ Authorization: Bearer cb_pub_...
 		<pre class="overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>{estimate}</code></pre>
 		<ul class="list-disc space-y-1 pl-6 text-sm">
 			<li><code>ready</code> is false, with no phases, until the bar has its minimum number of runs. <code>fallback</code> is true when the segment had too few runs and the overall estimate was served.</li>
-			<li>Estimates are cached for 60 seconds (<code>Cache-Control: max-age=60</code>); new runs show up within that time.</li>
+			<li>Estimates are cached for 60 seconds (<code>Cache-Control: max-age=60</code>); new runs show up within that time. A bar that is not ready yet is never cached, so its first estimate arrives as soon as it has enough runs.</li>
 			<li>Errors: <code>400</code> invalid segment, <code>401</code> unknown key, <code>403</code> public key on a project that restricts estimates, <code>404</code> unknown bar.</li>
 		</ul>
 	</section>

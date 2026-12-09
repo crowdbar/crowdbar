@@ -135,9 +135,14 @@ app.get("/bars/:bar/estimate", async (c) => {
 			phases,
 		},
 		200,
-		{ "Cache-Control": `max-age=${ESTIMATE_TTL_S}` },
+		// Never cache "not ready": the runs that make it ready may land within seconds.
+		{
+			"Cache-Control": estimate.ready
+				? `max-age=${ESTIMATE_TTL_S}`
+				: "no-store",
+		},
 	);
-	await caches.default.put(cacheKey, res.clone());
+	if (estimate.ready) await caches.default.put(cacheKey, res.clone());
 	res.headers.set("Crowdbar-Cache", "miss");
 	return res;
 });
