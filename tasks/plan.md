@@ -100,7 +100,7 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 - [x] Task 7: Developer defines bars and ordered phases
 - [x] Task 8: API accepts only valid keys, bars and phases
 - [x] Task 9: Dashboard shows per-phase stats for a bar
-- [ ] Task 9b: Automatic deployment from GitHub (owner request: `main` preview on every push to `main` or on demand, production on manual approval)
+- [x] Task 9b: Automatic deployment from GitHub (owner request: `main` preview on every push to `main` or on demand, production on manual approval)
 
 ### Checkpoint B: End-to-end with a real project
 
