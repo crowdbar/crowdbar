@@ -10,8 +10,9 @@
 	},
 	// The top level is production, deployed only by the production job in .github/workflows/ci.yml.
 	"routes": [{ "pattern": "crowdbar.dev", "custom_domain": true }],
-	"workers_dev": true,
-	"preview_urls": true,
+	// Version URLs would keep every old version live on production data and secrets; crowdbar.dev is the only production host.
+	"workers_dev": false,
+	"preview_urls": false,
 	// Overridden by previews.vars and, locally, by .dev.vars.
 	"vars": { "BETTER_AUTH_URL": "https://crowdbar.dev" },
 	// Names only, for type generation and local checks; values live in .dev.vars and Cloudflare secrets.
