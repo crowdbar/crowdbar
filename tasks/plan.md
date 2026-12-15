@@ -123,7 +123,7 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 
 ### Phase 5: Look and usability
 
-- [ ] Task 17: Screenshots of every page, locally
+- [x] Task 17: Screenshots of every page, locally
 - [ ] Task 18: Design foundation (shadcn-svelte, theme, logo, shared header)
 - [ ] Task 19: 3D hero
 - [ ] Task 19b: Landing sections and demo

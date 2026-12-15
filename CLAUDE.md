@@ -18,6 +18,8 @@ Database: schema in `packages/db/src/schema.ts` (Better Auth tables come from `b
 
 Preview deploys: `bunx wrangler preview` from `apps/api` (or `bun run --filter './apps/api' deploy:preview`); the `main` preview is at `https://main-crowdbar-api.nifle.workers.dev`. The web app: `bun run --filter './apps/web' deploy:preview`, at `https://main-crowdbar-web.nifle.workers.dev` (OAuth callbacks are registered for this URL only). GitHub Actions (`.github/workflows/ci.yml`) redeploys the `main` preview on every green push to `main` (or a manual run) and deploys production only on a manual run with target `production`, approved in the GitHub `production` environment. The top level of each `wrangler.jsonc` is production: never run `wrangler deploy` yourself.
 
+`bun run screenshots` captures every page (desktop and phone) into `screenshots/` (gitignored), with a seeded local-only user, project and bar; it needs `apps/web/.dev.vars` and the local D1 migrated, and starts both dev servers itself.
+
 Lint is Biome (`bun run lint`). Worker tests use `@cloudflare/vitest-plugin` (the successor to `@cloudflare/vitest-pool-workers`) with `exports` from `cloudflare:workers`.
 
 ## Rules

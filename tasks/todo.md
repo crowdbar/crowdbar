@@ -550,14 +550,16 @@ Commands for every task: `bun run --filter './apps/web' test`, `bun run --filter
 
 **Acceptance criteria:**
 
-- [ ] One command writes all 16 screenshots (8 pages × 2 widths) into a gitignored folder
-- [ ] Dashboard pages are captured signed in, with a seeded project, bar and runs, using the local D1 only (no OAuth, nothing sent to Cloudflare)
-- [ ] The test user and session exist only in the local database; the script refuses to run against a remote one
+- [x] One command writes all 16 screenshots (8 pages × 2 widths) into a gitignored folder
+- [x] Dashboard pages are captured signed in, with a seeded project, bar and runs, using the local D1 only (no OAuth, nothing sent to Cloudflare)
+- [x] The test user and session exist only in the local database; the script refuses to run against a remote one
 
 **Verification:**
 
-- [ ] The script runs from a clean checkout after `db:migrate:local`
-- [ ] Manual check: the screenshots match the current site
+- [x] The script runs from a clean checkout after `db:migrate:local`
+- [x] Manual check: the screenshots match the current site
+
+Done on 2026-12-15: `bun run screenshots` (`scripts/screenshots.ts`, at the repo root because it uses Node APIs). It mints a Better Auth session cookie for a seeded local user, so no OAuth, and checks every dashboard page did not redirect to sign-in.
 
 **Dependencies:** None
 
