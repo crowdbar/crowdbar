@@ -78,12 +78,12 @@ Authorization: Bearer cb_pub_...
 		<h2 class="text-xl font-semibold">3. Time your job</h2>
 		<p>Both SDKs are headless: they tell you the progress and the time left, and you draw the bar. They never throw into your app; without an estimate yet, <code>ready</code> is false and the job runs as usual.</p>
 		<h3 class="font-semibold">TypeScript</h3>
-		<pre class="overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>{ts}</code></pre>
+		<pre class="overflow-x-auto rounded bg-muted p-3 text-sm"><code>{ts}</code></pre>
 		<h3 class="font-semibold">Python</h3>
-		<pre class="overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>{py}</code></pre>
-		<p class="text-sm text-gray-700">The first runs report timings; estimates start once a bar has its minimum number of runs (1 by default, set per bar). A failed job should report nothing, so it does not skew the estimate: in TypeScript, never call <code>finish()</code>; in Python, an exception inside <code>with crowdbar.run(...)</code> does it for you.</p>
-		<p class="text-sm text-gray-700">In TypeScript, <code>onProgress</code> calls you on every phase change and every 100 ms until <code>finish()</code>, and returns a function that stops the updates (until then its timer keeps a script running). In Python, read the properties whenever you redraw. Progress stays below 100% until the run finishes, and moves ahead when a phase ends sooner than expected.</p>
-		<p class="text-sm text-gray-700"><code>start()</code> and <code>run()</code> wait at most 3 seconds for the estimate (<code>timeoutMs</code> in TypeScript, <code>timeout</code> in seconds in Python). Without one in time (a slow network, a wrong key or bar name, or too few runs yet), the run goes on with <code>ready</code> false and still reports.</p>
+		<pre class="overflow-x-auto rounded bg-muted p-3 text-sm"><code>{py}</code></pre>
+		<p class="text-sm text-muted-foreground">The first runs report timings; estimates start once a bar has its minimum number of runs (1 by default, set per bar). A failed job should report nothing, so it does not skew the estimate: in TypeScript, never call <code>finish()</code>; in Python, an exception inside <code>with crowdbar.run(...)</code> does it for you.</p>
+		<p class="text-sm text-muted-foreground">In TypeScript, <code>onProgress</code> calls you on every phase change and every 100 ms until <code>finish()</code>, and returns a function that stops the updates (until then its timer keeps a script running). In Python, read the properties whenever you redraw. Progress stays below 100% until the run finishes, and moves ahead when a phase ends sooner than expected.</p>
+		<p class="text-sm text-muted-foreground"><code>start()</code> and <code>run()</code> wait at most 3 seconds for the estimate (<code>timeoutMs</code> in TypeScript, <code>timeout</code> in seconds in Python). Without one in time (a slow network, a wrong key or bar name, or too few runs yet), the run goes on with <code>ready</code> false and still reports.</p>
 	</section>
 
 	<section class="space-y-2">
@@ -101,14 +101,14 @@ Authorization: Bearer cb_pub_...
 		<h2 class="text-xl font-semibold">API reference</h2>
 		<p>Base URL <code>https://api.crowdbar.dev/v1</code>, JSON in and out, CORS open, the key in <code>Authorization: Bearer &lt;key&gt;</code>.</p>
 		<h3 class="font-semibold">Report a run</h3>
-		<pre class="overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>{runBody}</code></pre>
+		<pre class="overflow-x-auto rounded bg-muted p-3 text-sm"><code>{runBody}</code></pre>
 		<ul class="list-disc space-y-1 pl-6 text-sm">
 			<li>A run may skip phases. Phases the bar does not define are ignored, listed in <code>ignored</code>, and logged once per bar by the SDKs.</li>
 			<li>Each duration must be from 0 ms to 7 days.</li>
 			<li>Errors: <code>400</code> malformed body, <code>401</code> unknown key, <code>403</code> browser origin not allowed, <code>404</code> unknown bar, <code>422</code> no known phase or a duration out of bounds, <code>429</code> over 30 runs a minute from one client or 1,000 for the bar.</li>
 		</ul>
 		<h3 class="font-semibold">Read an estimate</h3>
-		<pre class="overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>{estimate}</code></pre>
+		<pre class="overflow-x-auto rounded bg-muted p-3 text-sm"><code>{estimate}</code></pre>
 		<ul class="list-disc space-y-1 pl-6 text-sm">
 			<li><code>ready</code> is false, with no phases, until the bar has its minimum number of runs. <code>fallback</code> is true when the segment had too few runs and the overall estimate was served.</li>
 			<li>Estimates are cached for 60 seconds (<code>Cache-Control: max-age=60</code>); new runs show up within that time. A bar that is not ready yet is never cached, so its first estimate arrives as soon as it has enough runs.</li>

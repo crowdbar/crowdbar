@@ -51,12 +51,12 @@ const errorFor = (action: string) =>
 
 <p class="mb-2 text-sm"><a href="/projects/{data.project.id}" class="underline">← {data.project.name}</a></p>
 <h1 class="text-2xl font-bold">{data.bar.name}</h1>
-<p class="mb-6 font-mono text-sm text-gray-700">{data.bar.slug}</p>
+<p class="mb-6 font-mono text-sm text-muted-foreground">{data.bar.slug}</p>
 
 {#snippet statsTable(caption: string, tableRows: PhaseRow[])}
 	<table class="w-full rounded border text-sm">
 		<caption class="sr-only">{caption}</caption>
-		<thead class="bg-gray-50 text-left">
+		<thead class="bg-muted/50 text-left">
 			<tr><th scope="col" class="p-2">Phase</th><th scope="col" class="p-2 text-right">Runs</th><th scope="col" class="p-2 text-right">p50</th><th scope="col" class="p-2 text-right">p90</th></tr>
 		</thead>
 		<tbody class="divide-y">
@@ -70,9 +70,9 @@ const errorFor = (action: string) =>
 <section class="mb-8 space-y-3">
 	<h2 class="font-semibold">Stats</h2>
 	{#if !data.stats || !rows}
-		<p class="text-gray-700">Stats are unavailable here. Previews have no link to the API; locally, start the API with <code>wrangler dev</code>.</p>
+		<p class="text-muted-foreground">Stats are unavailable here. Previews have no link to the API; locally, start the API with <code>wrangler dev</code>.</p>
 	{:else if !hasRuns}
-		<p class="text-gray-700">No runs yet. Report runs from your app with the <a href="#sdk-snippet" class="underline">SDK snippet</a> below.</p>
+		<p class="text-muted-foreground">No runs yet. Report runs from your app with the <a href="#sdk-snippet" class="underline">SDK snippet</a> below.</p>
 	{:else}
 		{#if needed > 0}
 			<p class="text-sm">{needed} more {needed === 1 ? "run" : "runs"} needed before estimates are served (minimum {data.bar.minRuns}).</p>
@@ -81,7 +81,7 @@ const errorFor = (action: string) =>
 		{#each data.stats.segments as seg (seg.segment)}
 			<h3 class="pt-2 text-sm font-semibold">
 				Segment <code>{seg.segment}</code>
-				<span class="font-normal text-gray-700">· {seg.served ? "served directly" : "falls back to all runs"}</span>
+				<span class="font-normal text-muted-foreground">· {seg.served ? "served directly" : "falls back to all runs"}</span>
 			</h3>
 			{@render statsTable(`Segment ${seg.segment}`, phaseRows(data.bar.phases, seg.phases))}
 		{/each}
@@ -91,7 +91,7 @@ const errorFor = (action: string) =>
 <section class="mb-8 space-y-3">
 	<h2 class="font-semibold">Phases</h2>
 	{#if data.bar.phases.length === 0}
-		<p class="text-gray-700">No phases yet. Add them in the order your job runs them.</p>
+		<p class="text-muted-foreground">No phases yet. Add them in the order your job runs them.</p>
 	{:else}
 		<ol class="divide-y rounded border">
 			{#each data.bar.phases as phase, i (phase.id)}
@@ -102,7 +102,7 @@ const errorFor = (action: string) =>
 							<span class="sr-only">Name of phase {phase.slug}</span>
 							<input name="name" required maxlength="100" value={phase.name} class="w-full rounded border px-2 py-1" />
 						</label>
-						<code class="text-sm text-gray-700">{phase.slug}</code>
+						<code class="text-sm text-muted-foreground">{phase.slug}</code>
 						<button class="rounded border px-2 py-1 text-sm">Rename</button>
 					</form>
 					<form method="POST" action="?/movePhase" use:enhance class="flex gap-1">
@@ -114,7 +114,7 @@ const errorFor = (action: string) =>
 			{/each}
 		</ol>
 	{/if}
-	{#if errorFor("renamePhase")}<p class="text-sm text-red-700">{errorFor("renamePhase")}</p>{/if}
+	{#if errorFor("renamePhase")}<p class="text-sm text-destructive">{errorFor("renamePhase")}</p>{/if}
 
 	<form
 		method="POST"
@@ -136,9 +136,9 @@ const errorFor = (action: string) =>
 			<span class="block text-sm">Slug (used in the SDK)</span>
 			<input name="slug" required maxlength="64" pattern="[a-z0-9][a-z0-9_\-]*" placeholder="decode" value={phaseSlug} oninput={(e) => { phaseSlug = e.currentTarget.value; phaseSlugEdited = phaseSlug !== ""; }} class="w-full rounded border px-3 py-2 font-mono" aria-invalid={errorFor("addPhase") ? "true" : undefined} aria-describedby={errorFor("addPhase") ? "phase-error" : undefined} />
 		</label>
-		<button class="rounded bg-black px-4 py-2 text-white">Add phase</button>
+		<button class="rounded bg-primary px-4 py-2 text-primary-foreground">Add phase</button>
 	</form>
-	{#if errorFor("addPhase")}<p id="phase-error" class="text-sm text-red-700">{errorFor("addPhase")}</p>{/if}
+	{#if errorFor("addPhase")}<p id="phase-error" class="text-sm text-destructive">{errorFor("addPhase")}</p>{/if}
 </section>
 
 <section class="mb-8 space-y-2">
@@ -150,7 +150,7 @@ const errorFor = (action: string) =>
 		</label>
 		<button class="rounded border px-4 py-2">Save</button>
 	</form>
-	{#if errorFor("minRuns")}<p class="text-sm text-red-700">{errorFor("minRuns")}</p>{/if}
+	{#if errorFor("minRuns")}<p class="text-sm text-destructive">{errorFor("minRuns")}</p>{/if}
 </section>
 
 <section id="sdk-snippet" class="space-y-2">
@@ -158,14 +158,14 @@ const errorFor = (action: string) =>
 		<h2 class="font-semibold">SDK snippet</h2>
 		<button onclick={copy} class="rounded border px-3 py-1 text-sm">{copied ? "Copied" : "Copy"}</button>
 	</div>
-	<pre class="overflow-x-auto rounded bg-gray-100 p-3 text-sm"><code>{snippet}</code></pre>
-	<p class="text-sm text-gray-700">Install with <code>bun add crowdbar</code> (or your package manager).</p>
+	<pre class="overflow-x-auto rounded bg-muted p-3 text-sm"><code>{snippet}</code></pre>
+	<p class="text-sm text-muted-foreground">Install with <code>bun add crowdbar</code> (or your package manager).</p>
 </section>
 
 <section class="mt-8 space-y-2">
 	<h2 class="font-semibold">Delete bar</h2>
-	<p class="text-sm text-gray-700">Removes the bar, its phases and every stored timing. Apps still reporting to it get an unknown-bar error.</p>
+	<p class="text-sm text-muted-foreground">Removes the bar, its phases and every stored timing. Apps still reporting to it get an unknown-bar error.</p>
 	<form method="POST" action="?/deleteBar" onsubmit={(e) => { if (!confirm(`Delete ${data.bar.name} and all its timings?`)) e.preventDefault(); }}>
-		<button class="rounded border border-red-700 px-4 py-2 text-red-700">Delete bar</button>
+		<button class="rounded border border-destructive px-4 py-2 text-destructive">Delete bar</button>
 	</form>
 </section>

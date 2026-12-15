@@ -575,15 +575,17 @@ Done on 2026-12-15: `bun run screenshots` (`scripts/screenshots.ts`, at the repo
 
 **Acceptance criteria:**
 
-- [ ] shadcn-svelte installed and its Button used in the header; the app still builds and every existing page works
-- [ ] One dark theme everywhere, with WCAG AA contrast for text and controls (glows and gradients never carry text contrast)
-- [ ] The Crowdbar logo is in the header and is the favicon; no Svelte logo left
-- [ ] The same header and footer on all pages, with the current section marked (`aria-current`)
+- [x] shadcn-svelte installed and its Button used in the header; the app still builds and every existing page works
+- [x] One dark theme everywhere, with WCAG AA contrast for text and controls (glows and gradients never carry text contrast)
+- [x] The Crowdbar logo is in the header and is the favicon; no Svelte logo left
+- [x] The same header and footer on all pages, with the current section marked (`aria-current`)
 
 **Verification:**
 
-- [ ] Tests, typecheck, lint and build pass
-- [ ] Manual check: screenshots of every page at both widths
+- [x] Tests, typecheck, lint and build pass
+- [x] Manual check: screenshots of every page at both widths
+
+Done on 2026-12-15. The shadcn-svelte CLI accepted the `#lib` aliases through flags (no `svelte.config.js` needed) but its prompts need a terminal. Contrast measured: text 6.8:1 to 18:1; form field borders raised to 3:1. Existing pages only had their light-theme colours swapped for theme tokens; their layout is Tasks 19 to 22.
 
 **Dependencies:** Task 17
 

@@ -177,7 +177,7 @@ async function runMany(n: number, speed = 1) {
 	</fieldset>
 
 	{#if source === "shared" && !KEY}
-		<p role="alert" class="rounded border border-amber-400 bg-amber-50 p-3 text-sm">
+		<p role="alert" class="rounded border border-amber-400/50 bg-amber-400/10 p-3 text-sm">
 			No project key set, so the Crowdbar bars never get an estimate. Create a project with the bars
 			{MODES.map((m) => `demo-${m}`).join(", ")}, each with the phases {PHASES.map((p) => p.phase).join(", ")}, then build with
 			<code>VITE_CROWDBAR_KEY=&lt;its public key&gt;</code>.
@@ -196,7 +196,7 @@ async function runMany(n: number, speed = 1) {
 	</fieldset>
 
 	<div class="flex gap-3">
-		<button class="rounded bg-black px-4 py-2 text-white disabled:opacity-50" disabled={running} onclick={() => runMany(1)}>Run the job</button>
+		<button class="rounded bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50" disabled={running} onclick={() => runMany(1)}>Run the job</button>
 		<button class="rounded border px-4 py-2 disabled:opacity-50" disabled={running} onclick={() => runMany(10, FAST_FORWARD)}>Run 10 times ({FAST_FORWARD}× speed)</button>
 		{#if remainingRuns > 1}<button class="rounded border px-4 py-2" onclick={() => (remainingRuns = 1)}>Stop after this run</button>{/if}
 	</div>
@@ -208,28 +208,28 @@ async function runMany(n: number, speed = 1) {
 					<span class="font-medium">{BARS[bar.bar]}</span>
 					<span>{pct(bar.progress)} · ETA {secs(bar.eta)}</span>
 				</div>
-				<div class="h-4 overflow-hidden rounded bg-gray-200" role="progressbar" aria-label={BARS[bar.bar]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar.progress * 100)}>
-					<div class="h-full bg-blue-600" style:width={`${bar.progress * 100}%`}></div>
+				<div class="h-4 overflow-hidden rounded bg-muted" role="progressbar" aria-label={BARS[bar.bar]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar.progress * 100)}>
+					<div class="h-full bg-primary" style:width={`${bar.progress * 100}%`}></div>
 				</div>
 			</div>
 		{/each}
-		{#if current}<p class="text-sm text-gray-600">Running phase: {current.phase}</p>{/if}
+		{#if current}<p class="text-sm text-muted-foreground">Running phase: {current.phase}</p>{/if}
 	</section>
 
 	<section class="space-y-2">
 		<h2 class="text-xl font-semibold">Mean ETA error ({mode})</h2>
 		{#if scored.length === 0}
-			<p class="text-gray-700">Shown from the run after Crowdbar has data for this mode. Run the job at least twice.</p>
+			<p class="text-muted-foreground">Shown from the run after Crowdbar has data for this mode. Run the job at least twice.</p>
 		{:else}
 			<dl class="grid grid-cols-2 gap-4">
 				{#each scoredBars as bar (bar)}
 					<div class="rounded border p-4">
-						<dt class="text-sm text-gray-600">{BARS[bar]}</dt>
+						<dt class="text-sm text-muted-foreground">{BARS[bar]}</dt>
 						<dd class="text-2xl font-bold">{pct(mean(scored.map((r) => r.errors?.[bar] ?? 0)))}</dd>
 					</div>
 				{/each}
 			</dl>
-			<p class="text-sm text-gray-600">
+			<p class="text-sm text-muted-foreground">
 				Over {scored.length} scored run{scored.length === 1 ? "" : "s"}. Error is |predicted − actual remaining time| as a share of the run's duration, averaged
 				from the end of the first phase (before that the naive bar has no ETA). Segments use estimates from runs on the same kind of device.
 			</p>

@@ -124,7 +124,7 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 ### Phase 5: Look and usability
 
 - [x] Task 17: Screenshots of every page, locally
-- [ ] Task 18: Design foundation (shadcn-svelte, theme, logo, shared header)
+- [x] Task 18: Design foundation (shadcn-svelte, theme, logo, shared header)
 - [ ] Task 19: 3D hero
 - [ ] Task 19b: Landing sections and demo
 
@@ -142,7 +142,7 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 - **Futuristic and dark only (owner, 2026-12-15):** "3D, futuristic, cool, instantly convincing". One dark theme, cyan-to-violet glows, glass cards; no light theme, so one look to get right.
 - **3D only where it sells:** a real-time scene in the landing hero (Three.js through Threlte), lazy-loaded over plain HTML that already works; docs and dashboard get the same palette and glass but no 3D, because they are for work.
 - **Live proof, not a fixed number (owner, 2026-12-15):** the 35% → 13% figure came from few runs. The hero scores simulated demo jobs against the production demo bars' current estimates, so the figure grows more trustworthy as visitors run the demo; the docs stop quoting a fixed number.
-- **Fonts:** one self-hosted display font for headings (no third-party font host), system fonts for body text and code.
+- **Fonts:** self-hosted through Fontsource (no third-party font host): Space Grotesk for headings, Inter (shadcn-svelte's default) for body text.
 - **Screenshots first (Task 17):** every later task and both checkpoints are judged on the same 16 captures (the hero also in a real browser), so the owner reviews pictures rather than code.
 - **Look before spread (Checkpoint E1):** the theme and the landing page are approved before the docs and dashboard adopt them, so a change of taste costs one page, not five.
 - **Progressive enhancement kept:** dialogs and notices sit on top of the existing form actions, which still work without JavaScript.
