@@ -1,26 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { HERO_PHASES, heroState } from "../src/lib/hero/timeline";
+import { jobState, planHeroJob } from "../src/lib/hero/timeline";
+import { PHASES } from "../src/lib/simulated-job";
 
-const total = HERO_PHASES.reduce((a, b) => a + b, 0);
+describe("planHeroJob", () => {
+	it("draws a demo job in seconds, different from one loop to the next", () => {
+		const a = planHeroJob(() => 0);
+		expect(a.durations).toEqual(PHASES.map((p) => p.min / 1000));
+		const b = planHeroJob(() => 0.5);
+		expect(b.durations).not.toEqual(a.durations);
+	});
+});
 
-describe("heroState", () => {
-	it("moves the Crowdbar bar smoothly and the naive bar only between phases", () => {
-		const early = heroState(HERO_PHASES[0] / 2);
-		expect(early.crowdbar.progress).toBeCloseTo(HERO_PHASES[0] / 2 / total);
-		expect(early.naive.progress).toBe(0);
-		expect(early.naive.eta).toBeNull();
-		const mid = heroState(HERO_PHASES[0] + HERO_PHASES[1] / 2);
+describe("jobState", () => {
+	const job = { durations: [1, 4, 2] };
+
+	it("moves the naive bar only between phases", () => {
+		expect(jobState(job, 0.5)).toEqual({
+			phase: 0,
+			finished: false,
+			naive: { progress: 0, eta: null },
+		});
+		const mid = jobState(job, 3);
+		expect(mid.phase).toBe(1);
 		expect(mid.naive.progress).toBeCloseTo(1 / 3);
-		expect(mid.crowdbar.eta).toBeCloseTo(
-			total - (HERO_PHASES[0] + HERO_PHASES[1] / 2),
-		);
+		expect(mid.naive.eta).toBeCloseTo(6);
 	});
 
-	it("holds full, then starts over", () => {
-		expect(heroState(total + 0.5).crowdbar.progress).toBe(1);
-		expect(heroState(total + 0.5).naive.progress).toBe(1);
-		expect(heroState(total + 0.5).crowdbar.eta).toBe(0);
-		const loop = total + 1.5;
-		expect(heroState(loop + 0.1).crowdbar.progress).toBeCloseTo(0.1 / total);
+	it("is finished once every phase has run", () => {
+		expect(jobState(job, 7)).toEqual({
+			phase: 3,
+			finished: true,
+			naive: { progress: 1, eta: 0 },
+		});
 	});
 });

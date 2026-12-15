@@ -4,7 +4,7 @@ import { onMount } from "svelte";
 import { Button } from "#lib/components/ui/button/index.js";
 import { scoreOffline } from "#lib/simulated-job.js";
 import { page } from "$app/state";
-import { heroState } from "./timeline.js";
+import type { HeroFrame } from "./timeline.js";
 
 // Same build-time settings as the demo: unset API means the SDK default, production.
 const API = import.meta.env.VITE_CROWDBAR_API ?? "https://api.crowdbar.dev/v1";
@@ -14,7 +14,11 @@ const PROOF_RUNS = 200;
 
 let canvas: HTMLCanvasElement;
 let mode = $state<"loading" | "3d" | "still">("loading");
-let bars = $state(heroState(3.4));
+// Also the still version's fixed picture: Crowdbar ahead and sure, the naive bar stuck at a third.
+let bars = $state<HeroFrame>({
+	crowdbar: { progress: 0.45, eta: 4.6 },
+	naive: { progress: 1 / 3, eta: 6.8 },
+});
 let proof = $state<{ naive: number; crowdbar: number; runs: number } | null>(
 	null,
 );
@@ -107,7 +111,7 @@ onMount(() => {
 	</div>
 
 	<div class="relative h-72 sm:h-96 md:h-[30rem]" role="img" aria-label="Two progress bars running the same job: Crowdbar's fills smoothly with an accurate time left, the naive bar stalls and jumps.">
-		<canvas bind:this={canvas} class="absolute inset-0 h-full w-full [mask-image:linear-gradient(to_right,transparent,black_25%)] transition-opacity duration-700 {mode === '3d' ? 'opacity-100' : 'opacity-0'}"></canvas>
+		<canvas bind:this={canvas} class="absolute inset-0 h-full w-full [mask-image:linear-gradient(to_right,transparent,black_10%)] transition-opacity duration-700 {mode === '3d' ? 'opacity-100' : 'opacity-0'}"></canvas>
 		{#if mode === "still"}
 			<!-- The scene's still version: reduced motion, no WebGL, or the scene failed. -->
 			<div class="absolute inset-0 flex flex-col justify-center gap-10 px-6">

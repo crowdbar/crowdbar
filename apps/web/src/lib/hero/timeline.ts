@@ -1,37 +1,34 @@
-import { naiveRemaining } from "#lib/simulated-job.js";
+import { type Mode, naiveRemaining, planRun } from "#lib/simulated-job.js";
 
-// The hero's looping job, in seconds: a short phase, a long one, a medium one.
-export const HERO_PHASES = [1.2, 4.6, 2.2];
-const TOTAL = HERO_PHASES.reduce((a, b) => a + b, 0);
-// Seconds both bars stay full before the job starts over.
-const HOLD = 1.5;
+const MODES: Mode[] = ["normal", "high-variance", "independent"];
 
+export type HeroJob = { durations: number[] };
 type Bar = { progress: number; eta: number | null };
+// What the hero shows each frame; eta in job seconds.
+export type HeroFrame = { crowdbar: Bar; naive: Bar };
 
-// Where both bars are `t` seconds into the loop. Crowdbar knows each phase's real length, so it
-// moves smoothly; the naive bar gives each phase a third and extrapolates, so it stalls and jumps.
-export function heroState(t: number): {
-	crowdbar: Bar;
-	naive: Bar;
-	phase: number;
-} {
-	const at = t % (TOTAL + HOLD);
-	if (at >= TOTAL)
-		return {
-			crowdbar: { progress: 1, eta: 0 },
-			naive: { progress: 1, eta: 0 },
-			phase: HERO_PHASES.length,
-		};
-	let done = 0;
-	let start = 0;
-	while (at >= start + HERO_PHASES[done]) start += HERO_PHASES[done++];
-	const naiveEta = naiveRemaining(at * 1000, done, HERO_PHASES.length);
+// A fresh demo job for each loop of the hero, from a random demo mode, in seconds.
+export function planHeroJob(rand: () => number = Math.random): HeroJob {
+	const mode = MODES[Math.floor(rand() * MODES.length)];
 	return {
-		crowdbar: { progress: at / TOTAL, eta: TOTAL - at },
-		naive: {
-			progress: done / HERO_PHASES.length,
-			eta: naiveEta === null ? null : naiveEta / 1000,
-		},
-		phase: done,
+		durations: planRun(mode, rand).durations.map((d) => d.ms / 1000),
+	};
+}
+
+// Where the job is `at` seconds in, and what the naive bar shows: an equal share per phase,
+// extrapolated, so it stalls and jumps. The Crowdbar bar comes from the SDK's own Run.
+export function jobState(job: HeroJob, at: number) {
+	const n = job.durations.length;
+	let phase = 0;
+	let start = 0;
+	while (phase < n && at >= start + job.durations[phase])
+		start += job.durations[phase++];
+	if (phase === n)
+		return { phase, finished: true, naive: { progress: 1, eta: 0 } };
+	const eta = naiveRemaining(at * 1000, phase, n);
+	return {
+		phase,
+		finished: false,
+		naive: { progress: phase / n, eta: eta === null ? null : eta / 1000 },
 	};
 }

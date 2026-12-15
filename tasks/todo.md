@@ -612,7 +612,7 @@ Done on 2026-12-15. The shadcn-svelte CLI accepted the `#lib` aliases through fl
 - [x] Tests, typecheck, lint and build pass
 - [x] Manual check: screenshots; the scene in a real browser on desktop and phone; Lighthouse run locally
 
-Done on 2026-12-15 with plain three.js rather than Threlte (one dependency fewer), loaded by dynamic import after first paint (132 kB gzipped, never in the initial bundle). The still version is drawn in CSS rather than an image. Lighthouse mobile performance on a local production build: 100 (FCP and LCP 0.8 s, TBT 70 ms, CLS 0.001). Live figure checked against production: 49% → 12% from 20 runs. `scoreOffline` replays simulated jobs through the SDK's own `Run` on a fake clock, since `computeProgress` is not a public SDK export.
+Done on 2026-12-15 with plain three.js rather than Threlte (one dependency fewer), loaded by dynamic import after first paint (132 kB gzipped, never in the initial bundle). The still version is drawn in CSS rather than an image. Lighthouse mobile performance on a local production build: 100 (FCP and LCP 0.8 s, TBT 70 ms, CLS 0.001). Live figure checked against production: 49% → 12% from 20 runs. `scoreOffline` replays simulated jobs through the SDK's own `Run` on a fake clock, since `computeProgress` is not a public SDK export. Owner feedback the same day: each loop now runs a new demo job (random mode) through the SDK's `Run` against a fixed estimate, never calling `finish()`, and the finish shows a flash, a ring burst and the streams fading out before the next job.
 
 **Dependencies:** Task 18
 
