@@ -9,42 +9,44 @@
 
 :root {
 	color-scheme: dark;
-	--background: oklch(0.14 0.02 275);
-	--foreground: oklch(0.97 0.01 275);
-	--card: oklch(0.19 0.025 275 / 70%);
-	--card-foreground: oklch(0.97 0.01 275);
-	--popover: oklch(0.19 0.025 275);
-	--popover-foreground: oklch(0.97 0.01 275);
-	/* Cyan for actions; violet is the second stop of the glow gradient. */
-	--primary: oklch(0.85 0.14 200);
-	--primary-foreground: oklch(0.16 0.03 275);
-	--glow-from: oklch(0.85 0.14 200);
-	--glow-to: oklch(0.68 0.2 295);
-	--secondary: oklch(0.25 0.03 275);
-	--secondary-foreground: oklch(0.97 0.01 275);
-	--muted: oklch(0.25 0.03 275);
-	--muted-foreground: oklch(0.75 0.02 275);
-	--accent: oklch(0.27 0.04 275);
-	--accent-foreground: oklch(0.97 0.01 275);
-	--destructive: oklch(0.7 0.19 22);
-	--border: oklch(1 0 0 / 12%);
-	/* 40% white keeps form field borders at 3:1 against the background (WCAG 1.4.11). */
-	--input: oklch(1 0 0 / 40%);
-	--ring: oklch(0.85 0.14 200);
-	--chart-1: oklch(0.85 0.14 200);
-	--chart-2: oklch(0.68 0.2 295);
-	--chart-3: oklch(0.75 0.15 160);
-	--chart-4: oklch(0.8 0.15 80);
-	--chart-5: oklch(0.7 0.19 22);
+	/* Owner's palette (coolors.co/3c91e6-342e37-a2d729-fafffd-fa824c); other shades are mixes of these. */
+	--background: #342e37;
+	--foreground: #fafffd;
+	--card: #403b43;
+	--card-foreground: #fafffd;
+	--popover: #403b43;
+	--popover-foreground: #fafffd;
+	/* Lime for actions (7.7:1 with the background as its text). Blue is 4:1 on the background: glows and focus rings only, never small text. */
+	--primary: #a2d729;
+	--primary-foreground: #342e37;
+	--glow-from: #3c91e6;
+	--glow-to: #a2d729;
+	--secondary: #48434b;
+	--secondary-foreground: #fafffd;
+	--muted: #48434b;
+	--muted-foreground: #bfc0c2;
+	--accent: #48434b;
+	--accent-foreground: #fafffd;
+	/* Orange: 5.3:1 on the background, 4.3:1 on cards, so danger text stays off cards. */
+	--destructive: #fa824c;
+	--border: oklch(1 0 0 / 14%);
+	/* Keeps form field borders at 3.5:1 against the background (WCAG 1.4.11). */
+	--input: #838286;
+	--ring: #3c91e6;
+	--chart-1: #a2d729;
+	--chart-2: #3c91e6;
+	--chart-3: #fa824c;
+	--chart-4: #fafffd;
+	--chart-5: #838286;
 	--radius: 0.75rem;
-	--sidebar: oklch(0.17 0.02 275);
-	--sidebar-foreground: oklch(0.97 0.01 275);
-	--sidebar-primary: oklch(0.85 0.14 200);
-	--sidebar-primary-foreground: oklch(0.16 0.03 275);
-	--sidebar-accent: oklch(0.27 0.04 275);
-	--sidebar-accent-foreground: oklch(0.97 0.01 275);
-	--sidebar-border: oklch(1 0 0 / 12%);
-	--sidebar-ring: oklch(0.85 0.14 200);
+	--sidebar: #403b43;
+	--sidebar-foreground: #fafffd;
+	--sidebar-primary: #a2d729;
+	--sidebar-primary-foreground: #342e37;
+	--sidebar-accent: #48434b;
+	--sidebar-accent-foreground: #fafffd;
+	--sidebar-border: oklch(1 0 0 / 14%);
+	--sidebar-ring: #3c91e6;
 }
 
 @theme inline {
@@ -103,12 +105,12 @@
 		background-image:
 			radial-gradient(
 				60rem 30rem at 50% -10rem,
-				oklch(0.68 0.2 295 / 18%),
+				rgb(60 145 230 / 22%),
 				transparent 70%
 			),
 			radial-gradient(
 				40rem 20rem at 85% 10rem,
-				oklch(0.85 0.14 200 / 10%),
+				rgb(162 215 41 / 10%),
 				transparent 70%
 			),
 			linear-gradient(oklch(1 0 0 / 3%) 1px, transparent 1px),

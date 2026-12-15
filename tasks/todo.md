@@ -571,7 +571,7 @@ Done on 2026-12-15: `bun run screenshots` (`scripts/screenshots.ts`, at the repo
 
 ## Task 18: Design foundation
 
-**Description:** Install shadcn-svelte (current docs first: this app has no `svelte.config.js` and uses `#lib` imports), set a futuristic dark theme (near-black background, a cyan-to-violet accent used as gradients and soft glows, frosted-glass cards, a self-hosted geometric display font with system fonts for body text), draw a Crowdbar logo (a glowing segmented progress bar) used in the header and as the favicon, and put one shared header (Docs, Demo, Sign in or Projects and account) and footer on every page, public and dashboard.
+**Description:** Install shadcn-svelte (current docs first: this app has no `svelte.config.js` and uses `#lib` imports), set a futuristic dark theme (near-black background, the owner's palette, with blue-to-lime gradients and soft glows, frosted-glass cards, a self-hosted geometric display font with system fonts for body text), draw a Crowdbar logo (a glowing segmented progress bar) used in the header and as the favicon, and put one shared header (Docs, Demo, Sign in or Projects and account) and footer on every page, public and dashboard.
 
 **Acceptance criteria:**
 
