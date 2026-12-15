@@ -23,7 +23,7 @@ async function signOut() {
 }
 </script>
 
-<header class="border-border/60 bg-background/70 sticky top-0 z-40 border-b backdrop-blur-md">
+<header class="border-border bg-background/90 sticky top-0 z-40 border-b backdrop-blur-sm">
 	<nav class="mx-auto flex h-14 max-w-5xl items-center gap-0.5 px-3 sm:gap-4 sm:px-6" aria-label="Main">
 		<a href="/" class="mr-auto rounded-md" aria-label="Crowdbar home"><Logo /></a>
 		{#each links as link (link.href)}
@@ -37,7 +37,7 @@ async function signOut() {
 			<a href="/account" aria-current={current("/account")} class="text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground hidden max-w-48 truncate rounded-md px-2 py-1 text-sm sm:block">{user.email}</a>
 			<Button variant="ghost" size="sm" onclick={signOut}>Sign out</Button>
 		{:else}
-			<Button href="/sign-in" size="sm">Sign in</Button>
+			<a href="/sign-in" aria-current={current("/sign-in")} class="hover:text-foreground aria-[current=page]:text-foreground rounded-md px-2 py-1 text-sm font-medium transition-colors">Sign in</a>
 		{/if}
 	</nav>
 </header>

@@ -33,13 +33,13 @@ const MODE_LABELS: Record<Mode, { title: string; detail: string }> = {
 // Fill and figure colours per bar; the blue only ever on large text (it is 4:1 on the background).
 const BAR_FILL: Record<Bar, string> = {
 	naive: "bg-destructive",
-	crowdbar: "bg-primary shadow-[0_0_16px_var(--primary)]",
-	segmented: "bg-glow-from shadow-[0_0_16px_var(--glow-from)]",
+	crowdbar: "bg-primary",
+	segmented: "bg-chart-2",
 };
 const BAR_TEXT: Record<Bar, string> = {
 	naive: "text-destructive",
 	crowdbar: "text-primary",
-	segmented: "text-glow-from",
+	segmented: "text-chart-2",
 };
 const TICK_MS = 100;
 const FAST_FORWARD = 5;
@@ -191,10 +191,10 @@ async function runMany(n: number, speed = 1) {
 }
 </script>
 
-<div class="glass space-y-8 p-5 sm:p-8">
+<div class="panel space-y-8 p-5 sm:p-8">
 	<div class="grid gap-6 md:grid-cols-2">
 		<fieldset class="space-y-2" disabled={running}>
-			<legend class="mb-2 text-sm font-semibold">Runs used for estimates</legend>
+			<legend class="mb-2 text-sm font-medium">Runs used for estimates</legend>
 			<label class="border-border hover:border-foreground/30 has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-ring flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition-colors has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:focus-visible]:ring-2">
 				<input type="radio" class="accent-primary mt-0.5" bind:group={source} value="local" onchange={clearResults} />
 				<span><span class="block font-medium">Just yours</span><span class="text-muted-foreground">Stored in this browser, so you watch it learn from zero</span></span>
@@ -207,7 +207,7 @@ async function runMany(n: number, speed = 1) {
 		</fieldset>
 
 		<fieldset class="space-y-2" disabled={running}>
-			<legend class="mb-2 text-sm font-semibold">Mode</legend>
+			<legend class="mb-2 text-sm font-medium">Mode</legend>
 			{#each MODES as m (m)}
 				<label class="border-border hover:border-foreground/30 has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-ring flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition-colors has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:focus-visible]:ring-2">
 					<input type="radio" class="accent-primary mt-0.5" bind:group={mode} value={m} />
@@ -236,7 +236,7 @@ async function runMany(n: number, speed = 1) {
 			<div>
 				<div class="mb-1.5 flex justify-between text-sm">
 					<span class="font-medium">{BARS[bar.bar]}</span>
-					<span class="text-muted-foreground tabular-nums">{pct(bar.progress)} · ETA {secs(bar.eta)}</span>
+					<span class="text-muted-foreground font-mono tabular-nums">{pct(bar.progress)} · ETA {secs(bar.eta)}</span>
 				</div>
 				<div class="bg-foreground/5 border-border h-3 overflow-hidden rounded-full border" role="progressbar" aria-label={BARS[bar.bar]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar.progress * 100)}>
 					<div class="h-full rounded-full {BAR_FILL[bar.bar]}" style:width={`${bar.progress * 100}%`}></div>
@@ -247,7 +247,7 @@ async function runMany(n: number, speed = 1) {
 	</section>
 
 	<section class="space-y-3">
-		<h3 class="text-lg font-semibold">Mean ETA error <span class="text-muted-foreground font-normal">({MODE_LABELS[mode].title.toLowerCase()})</span></h3>
+		<h3 class="text-lg font-medium">Mean ETA error <span class="text-muted-foreground font-normal">({MODE_LABELS[mode].title.toLowerCase()})</span></h3>
 		{#if scored.length === 0}
 			<p class="text-muted-foreground text-sm">Shown from the run after Crowdbar has data for this mode. Run the job at least twice.</p>
 		{:else}
@@ -255,7 +255,7 @@ async function runMany(n: number, speed = 1) {
 				{#each scoredBars as bar (bar)}
 					<div class="border-border bg-foreground/5 rounded-lg border p-4">
 						<dt class="text-muted-foreground text-sm">{BARS[bar]}</dt>
-						<dd class="font-display text-4xl font-bold {BAR_TEXT[bar]}">{pct(mean(scored.map((r) => r.errors?.[bar] ?? 0)))}</dd>
+						<dd class="font-display text-4xl font-medium tabular-nums {BAR_TEXT[bar]}">{pct(mean(scored.map((r) => r.errors?.[bar] ?? 0)))}</dd>
 					</div>
 				{/each}
 			</dl>

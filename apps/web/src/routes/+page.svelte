@@ -50,12 +50,11 @@ const picked: Record<string, string> = $state({
 
 <main class="mx-auto max-w-5xl space-y-20 px-4 pt-10 pb-20 sm:px-6">
 	<section aria-labelledby="how" class="space-y-6">
-		<h2 id="how" class="text-3xl font-bold">How it works</h2>
-		<ol class="grid gap-4 md:grid-cols-3">
+		<h2 id="how" class="text-3xl font-medium">How it works</h2>
+		<ol class="grid gap-8 md:grid-cols-3">
 			{#each steps as step, i (step.title)}
-				<li class="glass space-y-2 p-6">
-					<span class="font-display text-glow text-4xl font-bold" aria-hidden="true">{i + 1}</span>
-					<h3 class="text-lg font-semibold">{step.title}</h3>
+				<li class="border-border space-y-2 border-t pt-4">
+					<h3 class="flex items-baseline gap-3 text-lg font-medium"><span class="text-muted-foreground font-mono text-sm" aria-hidden="true">0{i + 1}</span>{step.title}</h3>
 					<p class="text-muted-foreground text-sm">{step.body}</p>
 				</li>
 			{/each}
@@ -63,12 +62,12 @@ const picked: Record<string, string> = $state({
 		<div class="grid gap-4 md:grid-cols-2">
 			{#each installs as install (install.lang)}
 				{@const cmd = install.cmds[picked[install.lang] as keyof typeof install.cmds]}
-				<fieldset class="glass min-w-0 space-y-3 p-4">
+				<fieldset class="panel min-w-0 space-y-3 p-4">
 					<legend class="sr-only">{install.lang} package manager</legend>
 					<div class="flex flex-wrap items-center gap-1 text-sm">
 						<span class="text-muted-foreground mr-2">{install.lang}</span>
 						{#each Object.keys(install.cmds) as tool (tool)}
-							<label class="has-[:checked]:bg-primary has-[:checked]:text-primary-foreground hover:text-foreground text-muted-foreground has-[:focus-visible]:ring-ring cursor-pointer rounded-md px-2 py-0.5 has-[:focus-visible]:ring-2">
+							<label class="has-[:checked]:bg-foreground/10 has-[:checked]:text-foreground hover:text-foreground text-muted-foreground has-[:focus-visible]:ring-ring cursor-pointer rounded-md px-2 py-0.5 has-[:focus-visible]:ring-2">
 								<input type="radio" class="sr-only" name="install-{install.lang}" value={tool} bind:group={picked[install.lang]} />
 								{tool}
 							</label>
@@ -81,12 +80,12 @@ const picked: Record<string, string> = $state({
 				</fieldset>
 			{/each}
 		</div>
-		<a href="/docs" class="text-primary inline-block text-sm underline-offset-4 hover:underline">Read the quickstart →</a>
+		<a href="/docs" class="text-foreground inline-block text-sm underline underline-offset-4">Read the quickstart →</a>
 	</section>
 
-	<section aria-labelledby="try" class="glass mx-auto flex max-w-3xl flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
+	<section aria-labelledby="try" class="panel flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
 		<div class="space-y-2">
-			<h2 id="try" class="text-3xl font-bold">Try it</h2>
+			<h2 id="try" class="text-3xl font-medium">Try it</h2>
 			<p class="text-muted-foreground">Run a fake three-phase job, timed by a naive bar and by Crowdbar side by side, and watch Crowdbar learn.</p>
 		</div>
 		<Button href="/demo" size="lg" class="shrink-0">Open the demo</Button>

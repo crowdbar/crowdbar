@@ -2,7 +2,7 @@
 
 <!-- Keep in step with the code: apps/api (what a run stores), the auth config (what an account stores), both wrangler.jsonc (no request logging). -->
 <main class="mx-auto max-w-2xl space-y-6 p-6">
-	<h1 class="text-2xl font-bold">Privacy</h1>
+	<h1 class="text-2xl font-medium">Privacy</h1>
 
 	<section class="space-y-2">
 		<h2 class="font-semibold">What apps send us</h2>

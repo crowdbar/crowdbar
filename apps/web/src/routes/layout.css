@@ -9,33 +9,32 @@
 
 :root {
 	color-scheme: dark;
-	/* Owner's palette (coolors.co/3c91e6-342e37-a2d729-fafffd-fa824c); other shades are mixes of these. */
+	/* Owner's palette (coolors.co/3c91e6-342e37-a2d729-fafffd), with #ff7a8a in place of the orange (owner, 2026-12-15: too close to Claude's); other shades are mixes of these. */
 	--background: #342e37;
 	--foreground: #fafffd;
 	--card: #403b43;
 	--card-foreground: #fafffd;
 	--popover: #403b43;
 	--popover-foreground: #fafffd;
-	/* Lime for actions (7.7:1 with the background as its text). Blue is 4:1 on the background: glows and focus rings only, never small text. */
+	/* Lime for the primary action, the selection and Crowdbar's own figures (7.7:1 with the background as its text). */
 	--primary: #a2d729;
 	--primary-foreground: #342e37;
-	--glow-from: #3c91e6;
-	--glow-to: #a2d729;
 	--secondary: #48434b;
 	--secondary-foreground: #fafffd;
 	--muted: #48434b;
 	--muted-foreground: #bfc0c2;
 	--accent: #48434b;
 	--accent-foreground: #fafffd;
-	/* Orange: 5.3:1 on the background, 4.3:1 on cards, so danger text stays off cards. */
-	--destructive: #fa824c;
-	--border: oklch(1 0 0 / 14%);
+	/* Rose: 5.3:1 on the background, 4.4:1 on cards, so small danger text stays off cards. */
+	--destructive: #ff7a8a;
+	--border: oklch(1 0 0 / 10%);
 	/* Keeps form field borders at 3.5:1 against the background (WCAG 1.4.11). */
 	--input: #838286;
+	/* Blue is 4:1 on the background: focus rings, the segmented series and large figures only, never small text. */
 	--ring: #3c91e6;
 	--chart-1: #a2d729;
 	--chart-2: #3c91e6;
-	--chart-3: #fa824c;
+	--chart-3: #ff7a8a;
 	--chart-4: #fafffd;
 	--chart-5: #838286;
 	--radius: 0.75rem;
@@ -45,7 +44,7 @@
 	--sidebar-primary-foreground: #342e37;
 	--sidebar-accent: #48434b;
 	--sidebar-accent-foreground: #fafffd;
-	--sidebar-border: oklch(1 0 0 / 14%);
+	--sidebar-border: oklch(1 0 0 / 10%);
 	--sidebar-ring: #3c91e6;
 }
 
@@ -53,8 +52,6 @@
 	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 	--font-display:
 		"Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
-	--color-glow-from: var(--glow-from);
-	--color-glow-to: var(--glow-to);
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -101,26 +98,6 @@
 	}
 	body {
 		@apply bg-background text-foreground min-h-dvh antialiased;
-		/* A faint glow at the top and a fine grid, fixed behind everything. */
-		background-image:
-			radial-gradient(
-				60rem 30rem at 50% -10rem,
-				rgb(60 145 230 / 22%),
-				transparent 70%
-			),
-			radial-gradient(
-				40rem 20rem at 85% 10rem,
-				rgb(162 215 41 / 10%),
-				transparent 70%
-			),
-			linear-gradient(oklch(1 0 0 / 3%) 1px, transparent 1px),
-			linear-gradient(90deg, oklch(1 0 0 / 3%) 1px, transparent 1px);
-		background-size:
-			auto,
-			auto,
-			48px 48px,
-			48px 48px;
-		background-attachment: fixed;
 	}
 	input,
 	textarea,
@@ -137,11 +114,7 @@
 	}
 }
 
-/* Frosted panel used for cards across the site. */
-@utility glass {
-	@apply bg-card border-border rounded-xl border backdrop-blur-md;
-}
-
-@utility text-glow {
-	@apply from-glow-from to-glow-to bg-gradient-to-r bg-clip-text text-transparent;
+/* A raised surface with a hairline, for cards and panels across the site. */
+@utility panel {
+	@apply bg-card border-border rounded-xl border;
 }

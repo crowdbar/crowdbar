@@ -37,7 +37,7 @@ import {
 
 const BLUE = new Color("#3c91e6");
 const LIME = new Color("#a2d729");
-const ORANGE = new Color("#fa824c");
+const ROSE = new Color("#ff7a8a");
 const WHITE = new Color("#ffffff");
 const WIDTH = 6;
 // Job seconds per real second, so slow demo jobs do not drag.
@@ -141,7 +141,7 @@ export function startScene(canvas: HTMLCanvasElement, options: Options) {
 		LIME,
 		ESTIMATE.map((e) => e.p50 / ESTIMATE_TOTAL),
 	);
-	const naive = makeBar(-0.75, ORANGE, [1 / 3, 1 / 3, 1 / 3]);
+	const naive = makeBar(-0.75, ROSE, [1 / 3, 1 / 3, 1 / 3]);
 	const bars = new Group();
 	bars.add(crowdbar.group, naive.group);
 	bars.position.x = -0.6;

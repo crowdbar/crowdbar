@@ -6,7 +6,7 @@ let { data, form } = $props();
 
 <svelte:head><title>Projects · Crowdbar</title></svelte:head>
 
-<h1 class="mb-6 text-2xl font-bold">Projects</h1>
+<h1 class="mb-6 text-2xl font-medium">Projects</h1>
 
 <form method="POST" action="?/create" use:enhance class="mb-8 flex gap-3">
 	<label class="flex-1">

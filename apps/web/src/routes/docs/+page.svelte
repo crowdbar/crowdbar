@@ -62,7 +62,7 @@ Authorization: Bearer cb_pub_...
 <svelte:head><title>Quickstart · Crowdbar</title></svelte:head>
 
 <main class="mx-auto max-w-2xl space-y-8 p-6">
-	<h1 class="text-3xl font-bold">Quickstart</h1>
+	<h1 class="text-3xl font-medium">Quickstart</h1>
 
 	<section class="space-y-2">
 		<h2 class="text-xl font-semibold">1. Create a project and a bar</h2>

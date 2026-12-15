@@ -4,7 +4,7 @@ let { data, form } = $props();
 
 <svelte:head><title>Account · Crowdbar</title></svelte:head>
 
-<h1 class="mb-6 text-2xl font-bold">Account</h1>
+<h1 class="mb-6 text-2xl font-medium">Account</h1>
 <p class="mb-8 text-muted-foreground">Signed in as {data.user.name} ({data.user.email}).</p>
 
 <section class="space-y-2">

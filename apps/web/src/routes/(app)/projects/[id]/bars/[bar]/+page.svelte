@@ -50,7 +50,7 @@ const errorFor = (action: string) =>
 <svelte:head><title>{data.bar.name} · {data.project.name} · Crowdbar</title></svelte:head>
 
 <p class="mb-2 text-sm"><a href="/projects/{data.project.id}" class="underline">← {data.project.name}</a></p>
-<h1 class="text-2xl font-bold">{data.bar.name}</h1>
+<h1 class="text-2xl font-medium">{data.bar.name}</h1>
 <p class="mb-6 font-mono text-sm text-muted-foreground">{data.bar.slug}</p>
 
 {#snippet statsTable(caption: string, tableRows: PhaseRow[])}

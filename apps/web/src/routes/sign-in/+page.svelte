@@ -15,7 +15,7 @@ async function signIn(provider: "github" | "google") {
 <svelte:head><title>Sign in · Crowdbar</title></svelte:head>
 
 <main class="mx-auto max-w-sm space-y-6 p-6">
-	<h1 class="text-3xl font-bold">Sign in</h1>
+	<h1 class="text-3xl font-medium">Sign in</h1>
 	{#if data.providers.length === 0}
 		<p class="text-muted-foreground">No sign-in provider is configured.</p>
 	{/if}
