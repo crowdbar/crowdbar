@@ -10,7 +10,8 @@
 	},
 	// The top level is production, deployed only by the production job in .github/workflows/ci.yml.
 	"routes": [{ "pattern": "crowdbar.dev", "custom_domain": true }],
-	"workers_dev": true,
+	// The custom domain is the only production host.
+	"workers_dev": false,
 	// Also serves the main Preview, so it must stay on (false took it down on 2026-12-15). It also leaves every old
 	// version live at <version>-crowdbar-web.nifle.workers.dev with production data: keep Cloudflare Access on this Worker's preview URLs.
 	"preview_urls": true,
