@@ -57,6 +57,7 @@ export const actions: Actions = {
 				return fail(400, { action: "restrict", error: e.message });
 			throw e;
 		}
+		return { action: "restrict", saved: true };
 	},
 	origins: async ({ locals, params, request }) => {
 		const origins = String((await request.formData()).get("origins") ?? "");
@@ -75,6 +76,7 @@ export const actions: Actions = {
 				return fail(400, { action: "origins", origins, error: e.message });
 			throw e;
 		}
+		return { action: "origins", saved: true };
 	},
 	createBar: async ({ locals, params, request }) => {
 		const form = await request.formData();

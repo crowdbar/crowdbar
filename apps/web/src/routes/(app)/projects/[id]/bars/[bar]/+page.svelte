@@ -1,5 +1,6 @@
 <script lang="ts">
 import { untrack } from "svelte";
+import Breadcrumbs from "#lib/Breadcrumbs.svelte";
 import {
 	formatMs,
 	type PhaseRow,
@@ -49,7 +50,7 @@ const errorFor = (action: string) =>
 
 <svelte:head><title>{data.bar.name} · {data.project.name} · Crowdbar</title></svelte:head>
 
-<p class="mb-2 text-sm"><a href="/projects/{data.project.id}" class="underline">← {data.project.name}</a></p>
+<Breadcrumbs items={[{ href: "/projects", label: "Projects" }, { href: `/projects/${data.project.id}`, label: data.project.name }, { label: data.bar.name }]} />
 <h1 class="text-2xl font-medium">{data.bar.name}</h1>
 <p class="mb-6 font-mono text-sm text-muted-foreground">{data.bar.slug}</p>
 

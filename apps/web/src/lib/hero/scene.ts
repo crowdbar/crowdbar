@@ -37,7 +37,7 @@ import {
 
 const BLUE = new Color("#3c91e6");
 const LIME = new Color("#a2d729");
-const ROSE = new Color("#ff7a8a");
+const ROSE = new Color("#ff8593");
 const WHITE = new Color("#ffffff");
 const WIDTH = 6;
 // Job seconds per real second, so slow demo jobs do not drag.

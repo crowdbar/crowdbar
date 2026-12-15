@@ -1,4 +1,5 @@
 <script lang="ts">
+import { Button } from "#lib/components/ui/button/index.js";
 import { enhance } from "$app/forms";
 
 let { data, form } = $props();
@@ -6,25 +7,34 @@ let { data, form } = $props();
 
 <svelte:head><title>Projects · Crowdbar</title></svelte:head>
 
-<h1 class="mb-6 text-2xl font-medium">Projects</h1>
+<h1 class="mb-8 text-4xl font-medium">Projects</h1>
 
-<form method="POST" action="?/create" use:enhance class="mb-8 flex gap-3">
-	<label class="flex-1">
-		<span class="sr-only">Project name</span>
-		<input name="name" required maxlength="100" placeholder="New project name" value={form?.name ?? ""} class="w-full rounded border px-3 py-2" aria-invalid={form?.error ? "true" : undefined} aria-describedby={form?.error ? "name-error" : undefined} />
-	</label>
-	<button class="rounded bg-primary px-4 py-2 text-primary-foreground">Create project</button>
+<form method="POST" action="?/create" use:enhance class="panel mb-10 space-y-3 p-5">
+	<label for="name" class="block text-sm font-medium">New project</label>
+	<div class="flex flex-col gap-3 sm:flex-row">
+		<input id="name" name="name" required maxlength="100" placeholder="My app" value={form?.name ?? ""} class="field" aria-invalid={form?.error ? "true" : undefined} aria-describedby={form?.error ? "name-error" : "name-help"} />
+		<Button type="submit" class="shrink-0">Create project</Button>
+	</div>
+	{#if form?.error}
+		<p id="name-error" class="text-destructive text-sm">{form.error}</p>
+	{:else}
+		<p id="name-help" class="text-muted-foreground text-sm">One project per app. It gets its own keys and bars.</p>
+	{/if}
 </form>
-{#if form?.error}<p id="name-error" class="-mt-6 mb-6 text-sm text-destructive">{form.error}</p>{/if}
 
 {#if data.projects.length === 0}
-	<p class="text-muted-foreground">No projects yet. Create one to get a key for the SDK.</p>
+	<div class="border-border rounded-xl border border-dashed p-8 text-center">
+		<p class="font-medium">No projects yet</p>
+		<p class="text-muted-foreground text-sm">Create one above to get a key for the SDK.</p>
+	</div>
 {:else}
-	<ul class="divide-y rounded border">
+	<ul class="grid gap-4 sm:grid-cols-2">
 		{#each data.projects as project (project.id)}
-			<li class="flex items-center justify-between gap-4 p-4">
-				<a href="/projects/{project.id}" class="font-medium underline">{project.name}</a>
-				<code class="text-sm text-muted-foreground">{project.publicKey}</code>
+			<li>
+				<a href="/projects/{project.id}" class="panel hover:border-foreground/30 block space-y-1 p-5 transition-colors">
+					<span class="block text-lg font-medium">{project.name}</span>
+					<code class="text-muted-foreground block truncate font-mono text-xs">{project.publicKey}</code>
+				</a>
 			</li>
 		{/each}
 	</ul>

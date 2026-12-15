@@ -685,15 +685,17 @@ Done on 2026-12-15: a browser script at 390 px and 1440 px clicked every copy bu
 
 **Acceptance criteria:**
 
-- [ ] Each key copies in one click; the secret key, shown once, has a copy button and a clear warning
-- [ ] Every save shows a short notice; every error shows next to the field it concerns
-- [ ] Deleting a project and rotating the secret key go through a dialog (no `confirm()`), and deletion still needs the typed name
-- [ ] Works without JavaScript as before (forms still post)
+- [x] Each key copies in one click; the secret key, shown once, has a copy button and a clear warning
+- [x] Every save shows a short notice; every error shows next to the field it concerns
+- [x] Deleting a project and rotating the secret key go through a dialog (no `confirm()`), and deletion still needs the typed name
+- [x] Works without JavaScript as before (forms still post)
 
 **Verification:**
 
-- [ ] Tests (including `auth-rules`), typecheck, lint and build pass
-- [ ] Manual check: screenshots, and each action run once locally (create bar, rotate key, origins, restrict, delete)
+- [x] Tests (including `auth-rules`), typecheck, lint and build pass
+- [x] Manual check: screenshots, and each action run once locally (create bar, rotate key, origins, restrict, delete)
+
+Done on 2026-12-16: a browser script ran every action on a fresh local project, once with JavaScript and once without: create project and bar (breadcrumb Projects › project › bar), copy the public key, create, copy and rotate the secret key, an invalid then a valid origin (error under the field, then Saved), restrict estimates (Saved), a wrong then the right name in the delete dialog; no native `confirm()`, no page errors, each post comes back on its own tab (`#lib/project-tab.ts`, tested). Dialogs are native `<dialog>` opened by invoker commands (`#lib/Dialog.svelte`), so they work without JavaScript in current browsers; inputs share the `field` utility. The rose became #ff8593 so error text reaches 4.7:1 on cards.
 
 **Dependencies:** Task 20 (copy button)
 
