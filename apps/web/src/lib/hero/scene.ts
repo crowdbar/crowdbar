@@ -13,9 +13,7 @@ import {
 	Color,
 	EdgesGeometry,
 	Group,
-	Line,
 	LineBasicMaterial,
-	LineLoop,
 	LineSegments,
 	Mesh,
 	MeshBasicMaterial,
@@ -94,19 +92,13 @@ function makeBar(y: number, color: Color, phases: number[]) {
 			new LineBasicMaterial({ color, transparent: true, opacity: 0.55 }),
 		),
 	);
-	// Phase boundaries: one flat square, exactly the track's cross-section, so it lines up with its edges.
-	const h = 0.21;
+	// Phase boundaries, as thin rings around the track.
 	let x = -WIDTH / 2;
 	for (const share of phases.slice(0, -1)) {
 		x += share * WIDTH;
-		const ring = new LineLoop(
-			new BufferGeometry().setFromPoints([
-				new Vector3(0, -h, -h),
-				new Vector3(0, h, -h),
-				new Vector3(0, h, h),
-				new Vector3(0, -h, h),
-			]),
-			new LineBasicMaterial({ color, transparent: true, opacity: 0.55 }),
+		const ring = new LineSegments(
+			new EdgesGeometry(new BoxGeometry(0.02, 0.46, 0.46)),
+			new LineBasicMaterial({ color, transparent: true, opacity: 0.35 }),
 		);
 		ring.position.x = x;
 		group.add(ring);
@@ -348,7 +340,11 @@ export function startScene(canvas: HTMLCanvasElement, options: Options) {
 		removeEventListener("pointermove", onPointer);
 		sprite.dispose();
 		scene.traverse((o) => {
-			if (o instanceof Mesh || o instanceof Line || o instanceof Points) {
+			if (
+				o instanceof Mesh ||
+				o instanceof LineSegments ||
+				o instanceof Points
+			) {
 				o.geometry.dispose();
 				(o.material as { dispose(): void }).dispose();
 			}
