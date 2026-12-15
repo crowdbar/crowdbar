@@ -10,10 +10,10 @@
 	},
 	// The top level is production, deployed only by the production job in .github/workflows/ci.yml.
 	"routes": [{ "pattern": "crowdbar.dev", "custom_domain": true }],
-	// Version URLs would keep every old version live on production data and secrets.
-	// workers_dev stays on: with it off, the main Preview at main-crowdbar-web.nifle.workers.dev also went 404 (to confirm).
 	"workers_dev": true,
-	"preview_urls": false,
+	// Also serves the main Preview, so it must stay on (false took it down on 2026-12-15). It also leaves every old
+	// version live at <version>-crowdbar-web.nifle.workers.dev with production data: keep Cloudflare Access on this Worker's preview URLs.
+	"preview_urls": true,
 	// Overridden by previews.vars and, locally, by .dev.vars.
 	"vars": { "BETTER_AUTH_URL": "https://crowdbar.dev" },
 	// Names only, for type generation and local checks; values live in .dev.vars and Cloudflare secrets.
