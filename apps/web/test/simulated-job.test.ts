@@ -5,6 +5,7 @@ import {
 	PHASES,
 	planRun,
 	SLOW_FACTOR,
+	scoreOffline,
 } from "../src/lib/simulated-job";
 
 // Cycles through fixed values so tests are deterministic.
@@ -80,5 +81,28 @@ describe("compareRun", () => {
 		expect(
 			compareRun([{ elapsedMs: 1, etas: { crowdbar: null, naive: 5 } }], 100),
 		).toBeNull();
+	});
+});
+
+describe("scoreOffline", () => {
+	// rand() = 0 plans every phase at its minimum: 500, 2000 and 1000 ms.
+	const exact = PHASES.map((p) => ({
+		phase: p.phase,
+		p50: p.min,
+		p90: p.min,
+		samples: 40,
+	}));
+
+	it("scores an exact estimate near zero and the naive bar well above it", async () => {
+		const score = await scoreOffline("normal", exact, 5, () => 0);
+		expect(score.crowdbar).toBeLessThan(0.01);
+		expect(score.naive).toBeGreaterThan(0.2);
+	});
+
+	it("gets worse when the estimate is off", async () => {
+		const off = exact.map((p) => ({ ...p, p50: p.p50 * 2 }));
+		const good = await scoreOffline("normal", exact, 5, () => 0);
+		const bad = await scoreOffline("normal", off, 5, () => 0);
+		expect(bad.crowdbar).toBeGreaterThan(good.crowdbar + 0.1);
 	});
 });

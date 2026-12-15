@@ -1,5 +1,7 @@
 // A fake three-phase job used by the demo to compare Crowdbar bars with a naive one.
 
+import { Crowdbar, type EstimatePhase } from "crowdbar";
+
 export type Mode = "normal" | "high-variance" | "independent";
 
 export const PHASES = [
@@ -62,4 +64,54 @@ export function compareRun(
 			) / all.length,
 		]),
 	);
+}
+
+// The demo's comparison without waiting: plans `runs` jobs and replays each one tick by tick
+// through the SDK's own Run on a fake clock, against `estimate`. Never calls finish(), so nothing
+// is reported. Feeds the landing page's live figure.
+export async function scoreOffline(
+	mode: Mode,
+	estimate: EstimatePhase[],
+	runs: number,
+	rand: () => number = Math.random,
+) {
+	let now = 0;
+	const crowdbar = new Crowdbar({
+		key: "offline",
+		now: () => now,
+		fetch: async () => Response.json({ ready: true, phases: estimate }),
+	});
+	const sums = { naive: 0, crowdbar: 0 };
+	let scored = 0;
+	for (let r = 0; r < runs; r++) {
+		const { durations } = planRun(mode, rand);
+		const totalMs = durations.reduce((a, d) => a + d.ms, 0);
+		const startAt = now;
+		const run = await crowdbar.start("offline");
+		const ticks: Tick[] = [];
+		let i = -1;
+		let phaseEnd = 0;
+		for (let t = 0; t < totalMs; t += 100) {
+			now = startAt + t;
+			while (i < 0 || t >= phaseEnd) {
+				i++;
+				run.phase(durations[i].phase);
+				phaseEnd += durations[i].ms;
+			}
+			ticks.push({
+				elapsedMs: t,
+				etas: {
+					naive: naiveRemaining(t, i, durations.length),
+					crowdbar: run.progress().remainingMs,
+				},
+			});
+		}
+		now = startAt + totalMs;
+		const errors = compareRun(ticks, totalMs);
+		if (!errors) continue;
+		sums.naive += errors.naive;
+		sums.crowdbar += errors.crowdbar;
+		scored++;
+	}
+	return { naive: sums.naive / scored, crowdbar: sums.crowdbar / scored };
 }
