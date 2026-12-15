@@ -1,5 +1,5 @@
 <script lang="ts">
-import Demo from "#lib/Demo.svelte";
+import { Button } from "#lib/components/ui/button/index.js";
 import Hero from "#lib/hero/Hero.svelte";
 
 const steps = [
@@ -17,9 +17,30 @@ const steps = [
 	},
 ];
 const installs = [
-	{ lang: "TypeScript", cmd: "bun add crowdbar" },
-	{ lang: "Python", cmd: "uv add crowdbar" },
-];
+	{
+		lang: "TypeScript",
+		cmds: {
+			npm: "npm install crowdbar",
+			bun: "bun add crowdbar",
+			pnpm: "pnpm add crowdbar",
+			yarn: "yarn add crowdbar",
+			deno: "deno add npm:crowdbar",
+		},
+	},
+	{
+		lang: "Python",
+		cmds: {
+			pip: "pip install crowdbar",
+			uv: "uv add crowdbar",
+			poetry: "poetry add crowdbar",
+		},
+	},
+] as const;
+// The picked package manager per language, starting on the most common one.
+const picked: Record<string, string> = $state({
+	TypeScript: "npm",
+	Python: "pip",
+});
 </script>
 
 <svelte:head><title>Crowdbar · accurate progress bars</title></svelte:head>
@@ -38,22 +59,31 @@ const installs = [
 				</li>
 			{/each}
 		</ol>
-		<div class="flex flex-wrap gap-3">
+		<div class="grid gap-4 md:grid-cols-2">
 			{#each installs as install (install.lang)}
-				<p class="glass flex items-center gap-3 px-4 py-2 text-sm">
-					<span class="text-muted-foreground">{install.lang}</span>
-					<code class="font-mono">{install.cmd}</code>
-				</p>
+				<fieldset class="glass min-w-0 space-y-3 p-4">
+					<legend class="sr-only">{install.lang} package manager</legend>
+					<div class="flex flex-wrap items-center gap-1 text-sm">
+						<span class="text-muted-foreground mr-2">{install.lang}</span>
+						{#each Object.keys(install.cmds) as tool (tool)}
+							<label class="has-[:checked]:bg-primary has-[:checked]:text-primary-foreground hover:text-foreground text-muted-foreground has-[:focus-visible]:ring-ring cursor-pointer rounded-md px-2 py-0.5 has-[:focus-visible]:ring-2">
+								<input type="radio" class="sr-only" name="install-{install.lang}" value={tool} bind:group={picked[install.lang]} />
+								{tool}
+							</label>
+						{/each}
+					</div>
+					<code class="bg-muted block overflow-x-auto rounded-md px-3 py-2 font-mono text-sm whitespace-nowrap">{install.cmds[picked[install.lang] as keyof typeof install.cmds]}</code>
+				</fieldset>
 			{/each}
-			<a href="/docs" class="text-primary self-center text-sm underline-offset-4 hover:underline">Read the quickstart →</a>
 		</div>
+		<a href="/docs" class="text-primary inline-block text-sm underline-offset-4 hover:underline">Read the quickstart →</a>
 	</section>
 
-	<section aria-labelledby="try" class="mx-auto max-w-3xl space-y-6">
+	<section aria-labelledby="try" class="glass mx-auto flex max-w-3xl flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
 		<div class="space-y-2">
 			<h2 id="try" class="text-3xl font-bold">Try it</h2>
-			<p class="text-muted-foreground">A fake three-phase job, timed by a naive bar and by Crowdbar side by side. Run it a few times and watch Crowdbar learn.</p>
+			<p class="text-muted-foreground">Run a fake three-phase job, timed by a naive bar and by Crowdbar side by side, and watch Crowdbar learn.</p>
 		</div>
-		<Demo />
+		<Button href="/demo" size="lg" class="shrink-0">Open the demo</Button>
 	</section>
 </main>
