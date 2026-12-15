@@ -2,6 +2,7 @@
 import CopyButton from "#lib/CopyButton.svelte";
 import { Button } from "#lib/components/ui/button/index.js";
 import Hero from "#lib/hero/Hero.svelte";
+import { sdkSnippet } from "#lib/sdk-snippet.js";
 
 const steps = [
 	{
@@ -37,6 +38,11 @@ const installs = [
 		},
 	},
 ] as const;
+const sample = sdkSnippet("cb_pub_…", "video-export", [
+	"decode",
+	"encode",
+	"upload",
+]);
 // The picked package manager per language, starting on the most common one.
 const picked: Record<string, string> = $state({
 	TypeScript: "npm",
@@ -59,6 +65,13 @@ const picked: Record<string, string> = $state({
 				</li>
 			{/each}
 		</ol>
+	</section>
+
+	<section aria-labelledby="add" class="space-y-6">
+		<div class="space-y-2">
+			<h2 id="add" class="text-3xl font-medium">Add it to your app</h2>
+			<p class="text-muted-foreground">Install the SDK, create a project for its public key, then mark each phase of the job.</p>
+		</div>
 		<div class="grid gap-4 md:grid-cols-2">
 			{#each installs as install (install.lang)}
 				{@const cmd = install.cmds[picked[install.lang] as keyof typeof install.cmds]}
@@ -80,7 +93,14 @@ const picked: Record<string, string> = $state({
 				</fieldset>
 			{/each}
 		</div>
-		<a href="/docs" class="text-foreground inline-block text-sm underline underline-offset-4">Read the quickstart →</a>
+		<figure class="panel min-w-0">
+			<figcaption class="border-border text-muted-foreground flex items-center justify-between border-b py-1 pr-1 pl-4 text-sm">
+				<span class="font-mono">app.ts</span>
+				<CopyButton text={sample} />
+			</figcaption>
+			<pre class="overflow-x-auto p-4 font-mono text-sm leading-6"><code>{sample}</code></pre>
+		</figure>
+		<a href="/docs" class="text-foreground inline-block text-sm underline underline-offset-4">Read the quickstart, with Python →</a>
 	</section>
 
 	<section aria-labelledby="try" class="panel flex flex-col items-start gap-4 p-8 sm:flex-row sm:items-center sm:justify-between">
