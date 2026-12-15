@@ -3,7 +3,7 @@ import { authClient } from "#lib/auth-client.js";
 import { Button } from "#lib/components/ui/button/index.js";
 
 let { data } = $props();
-// The provider whose redirect is under way: only its button changes.
+// The provider whose redirect is under way: only its button dims (no text swap: the redirect is too quick for it).
 let pending = $state<"github" | "google" | null>(null);
 const labels = { github: "GitHub", google: "Google" };
 
@@ -24,7 +24,7 @@ async function signIn(provider: "github" | "google") {
 	<div class="flex flex-col gap-3">
 		{#each data.providers as provider (provider)}
 			<Button size="lg" disabled={pending === provider} onclick={() => signIn(provider)}>
-				{pending === provider ? `Opening ${labels[provider]}…` : `Continue with ${labels[provider]}`}
+				Continue with {labels[provider]}
 			</Button>
 		{/each}
 	</div>
