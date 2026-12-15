@@ -649,8 +649,10 @@ Done on 2026-12-15: ten runs in each mode on a 390 px phone with no sideways scr
 
 ## Checkpoint E1: Look approved
 
-- [ ] Owner reviews Tasks 18 to 19b (theme, logo, header, the hero in a real browser, landing) before the same look spreads to the docs and dashboard
-- [ ] Tests, typecheck, lint and build pass
+- [x] Owner reviews Tasks 18 to 19b (theme, logo, header, the hero in a real browser, landing) before the same look spreads to the docs and dashboard
+- [x] Tests, typecheck, lint and build pass
+
+Passed on 2026-12-15 after the owner's changes: the orange became rose, an unslop pass (see `tasks/plan.md`), install commands per package manager with copy buttons in their own section, the demo only on `/demo`; then "keep going".
 
 ## Task 20: Docs
 
@@ -658,14 +660,16 @@ Done on 2026-12-15: ten runs in each mode on a 390 px phone with no sideways scr
 
 **Acceptance criteria:**
 
-- [ ] No code block or table makes the page scroll sideways at 390 px
-- [ ] Every code block has a copy button that copies exactly the code shown, and says it copied
-- [ ] Choosing Python or TypeScript in one tab group switches them all on the page
+- [x] No code block or table makes the page scroll sideways at 390 px
+- [x] Every code block has a copy button that copies exactly the code shown, and says it copied
+- [x] Choosing Python or TypeScript in one tab group switches them all on the page
 
 **Verification:**
 
-- [ ] Tests, typecheck, lint and build pass
-- [ ] Manual check: screenshots; paste each copied sample and compare
+- [x] Tests, typecheck, lint and build pass
+- [x] Manual check: screenshots; paste each copied sample and compare
+
+Done on 2026-12-15: a browser script at 390 px and 1440 px clicked every copy button on `/docs` and compared the clipboard with the block shown (all equal, each says Copied), switched to Python, followed the table of contents; no sideways scrolling on `/docs`, `/privacy` or `/`, no page errors. Shared pieces: `#lib/CopyButton.svelte`, `#lib/CodeBlock.svelte` (code, copy button, a header for a label or tabs) and `#lib/InstallPicker.svelte` (also on the landing page). The page has one tab group today; the language is page state, so any added group follows it. No unit test: no new logic outside markup.
 
 **Dependencies:** Checkpoint E1
 

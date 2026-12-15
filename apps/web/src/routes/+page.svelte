@@ -1,7 +1,8 @@
 <script lang="ts">
-import CopyButton from "#lib/CopyButton.svelte";
+import CodeBlock from "#lib/CodeBlock.svelte";
 import { Button } from "#lib/components/ui/button/index.js";
 import Hero from "#lib/hero/Hero.svelte";
+import InstallPicker from "#lib/InstallPicker.svelte";
 import { sdkSnippet } from "#lib/sdk-snippet.js";
 
 const steps = [
@@ -18,36 +19,11 @@ const steps = [
 		body: "The next run gets its progress and time left from what really happened, not from an equal share per step.",
 	},
 ];
-const installs = [
-	{
-		lang: "TypeScript",
-		cmds: {
-			npm: "npm install crowdbar",
-			bun: "bun add crowdbar",
-			pnpm: "pnpm add crowdbar",
-			yarn: "yarn add crowdbar",
-			deno: "deno add npm:crowdbar",
-		},
-	},
-	{
-		lang: "Python",
-		cmds: {
-			pip: "pip install crowdbar",
-			uv: "uv add crowdbar",
-			poetry: "poetry add crowdbar",
-		},
-	},
-] as const;
 const sample = sdkSnippet("cb_pub_…", "video-export", [
 	"decode",
 	"encode",
 	"upload",
 ]);
-// The picked package manager per language, starting on the most common one.
-const picked: Record<string, string> = $state({
-	TypeScript: "npm",
-	Python: "pip",
-});
 </script>
 
 <svelte:head><title>Crowdbar · accurate progress bars</title></svelte:head>
@@ -73,33 +49,12 @@ const picked: Record<string, string> = $state({
 			<p class="text-muted-foreground">Install the SDK, create a project for its public key, then mark each phase of the job.</p>
 		</div>
 		<div class="grid gap-4 md:grid-cols-2">
-			{#each installs as install (install.lang)}
-				{@const cmd = install.cmds[picked[install.lang] as keyof typeof install.cmds]}
-				<fieldset class="panel min-w-0 space-y-3 p-4">
-					<legend class="sr-only">{install.lang} package manager</legend>
-					<div class="flex flex-wrap items-center gap-1 text-sm">
-						<span class="text-muted-foreground mr-2">{install.lang}</span>
-						{#each Object.keys(install.cmds) as tool (tool)}
-							<label class="has-[:checked]:bg-foreground/10 has-[:checked]:text-foreground hover:text-foreground text-muted-foreground has-[:focus-visible]:ring-ring cursor-pointer rounded-md px-2 py-0.5 has-[:focus-visible]:ring-2">
-								<input type="radio" class="sr-only" name="install-{install.lang}" value={tool} bind:group={picked[install.lang]} />
-								{tool}
-							</label>
-						{/each}
-					</div>
-					<div class="bg-muted flex items-center rounded-md py-1 pr-1 pl-3">
-						<code class="min-w-0 flex-1 overflow-x-auto font-mono text-sm whitespace-nowrap">{cmd}</code>
-						<CopyButton text={cmd} />
-					</div>
-				</fieldset>
-			{/each}
+			<InstallPicker lang="TypeScript" />
+			<InstallPicker lang="Python" />
 		</div>
-		<figure class="panel min-w-0">
-			<figcaption class="border-border text-muted-foreground flex items-center justify-between border-b py-1 pr-1 pl-4 text-sm">
-				<span class="font-mono">app.ts</span>
-				<CopyButton text={sample} />
-			</figcaption>
-			<pre class="overflow-x-auto p-4 font-mono text-sm leading-6"><code>{sample}</code></pre>
-		</figure>
+		<CodeBlock code={sample}>
+			{#snippet header()}<span class="font-mono">app.ts</span>{/snippet}
+		</CodeBlock>
 		<a href="/docs" class="text-foreground inline-block text-sm underline underline-offset-4">Read the quickstart, with Python →</a>
 	</section>
 

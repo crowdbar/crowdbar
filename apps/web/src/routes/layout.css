@@ -118,3 +118,10 @@
 @utility panel {
 	@apply bg-card border-border rounded-xl border;
 }
+
+/* Inline code in running text (docs, privacy); code blocks style their own. */
+@layer components {
+	.doc :is(p, li) code {
+		@apply bg-muted rounded px-1 py-0.5 font-mono text-[0.9em];
+	}
+}
