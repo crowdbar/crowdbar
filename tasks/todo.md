@@ -733,6 +733,8 @@ Done on 2026-12-16: a browser script, with and without JavaScript, on a fresh ba
 
 ## Checkpoint E: Looks finished
 
-- [ ] All Phase 5 acceptance criteria met
-- [ ] Owner reviews the screenshots of every page, desktop and mobile
-- [ ] Deployed to production after the owner's approval
+- [x] All Phase 5 acceptance criteria met
+- [x] Owner reviews the screenshots of every page, desktop and mobile
+- [x] Deployed to production after the owner's approval
+
+Passed on 2026-12-16: the owner reviewed every page and approved; production deployed by the CI workflow (run 49675569237, approved in the `production` environment). Checked after: every public page answers 200, `/projects` redirects to sign-in, the landing page shows the new sections and the live figure (49% → 11% from 20 runs) with no page errors.
