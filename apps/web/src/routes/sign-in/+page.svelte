@@ -1,14 +1,16 @@
 <script lang="ts">
 import { authClient } from "#lib/auth-client.js";
+import { Button } from "#lib/components/ui/button/index.js";
 
 let { data } = $props();
-let pending = $state(false);
+// The provider whose redirect is under way: only its button changes.
+let pending = $state<"github" | "google" | null>(null);
 const labels = { github: "GitHub", google: "Google" };
 
 async function signIn(provider: "github" | "google") {
-	pending = true;
+	pending = provider;
 	await authClient.signIn.social({ provider, callbackURL: data.redirectTo });
-	pending = false;
+	pending = null;
 }
 </script>
 
@@ -21,9 +23,9 @@ async function signIn(provider: "github" | "google") {
 	{/if}
 	<div class="flex flex-col gap-3">
 		{#each data.providers as provider (provider)}
-			<button class="rounded bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50" disabled={pending} onclick={() => signIn(provider)}>
-				Continue with {labels[provider]}
-			</button>
+			<Button size="lg" disabled={pending === provider} onclick={() => signIn(provider)}>
+				{pending === provider ? `Opening ${labels[provider]}…` : `Continue with ${labels[provider]}`}
+			</Button>
 		{/each}
 	</div>
 </main>
