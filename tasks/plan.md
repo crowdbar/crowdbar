@@ -117,9 +117,35 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 
 - [x] Task 14: Project deletion and privacy page
 - [x] Task 15: Python SDK that reports phases and reads estimates
-- [ ] Task 16: Landing page, quickstart docs and package publishing
+- [x] Task 16: Landing page, quickstart docs and package publishing
 
 ### Checkpoint D: Launch ready
+
+### Phase 5: Look and usability
+
+- [ ] Task 17: Screenshots of every page, locally
+- [ ] Task 18: Design foundation (shadcn-svelte, theme, logo, shared header)
+- [ ] Task 19: 3D hero
+- [ ] Task 19b: Landing sections and demo
+
+### Checkpoint E1: Look approved
+
+- [ ] Task 20: Docs
+- [ ] Task 21: Projects list and project page
+- [ ] Task 22: Bar page and account
+
+### Checkpoint E: Looks finished
+
+## Phase 5 decisions
+
+- **shadcn-svelte, as decided in `SPEC.md`,** installed only in Task 18 because the earlier tasks needed no shared components. Components are added one at a time as a page needs them.
+- **Futuristic and dark only (owner, 2026-12-15):** "3D, futuristic, cool, instantly convincing". One dark theme, cyan-to-violet glows, glass cards; no light theme, so one look to get right.
+- **3D only where it sells:** a real-time scene in the landing hero (Three.js through Threlte), lazy-loaded over plain HTML that already works; docs and dashboard get the same palette and glass but no 3D, because they are for work.
+- **Live proof, not a fixed number (owner, 2026-12-15):** the 35% → 13% figure came from few runs. The hero scores simulated demo jobs against the production demo bars' current estimates, so the figure grows more trustworthy as visitors run the demo; the docs stop quoting a fixed number.
+- **Fonts:** one self-hosted display font for headings (no third-party font host), system fonts for body text and code.
+- **Screenshots first (Task 17):** every later task and both checkpoints are judged on the same 16 captures (the hero also in a real browser), so the owner reviews pictures rather than code.
+- **Look before spread (Checkpoint E1):** the theme and the landing page are approved before the docs and dashboard adopt them, so a change of taste costs one page, not five.
+- **Progressive enhancement kept:** dialogs and notices sit on top of the existing form actions, which still work without JavaScript.
 
 ## Parallelisation
 
@@ -132,16 +158,20 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 
 ## Risks and Mitigations
 
-| Risk                                                                                               | Impact | Mitigation                                                                                                                                                                                           |
-| -------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Estimates are no better than a naive bar because durations depend on context                       | High   | Checkpoint A measures this before any dashboard work. Segments (Task 10) are the planned remedy; Task 10 pulled forward after Checkpoint A, SDK pace correction (Task 10b) was measured and dropped. |
-| With a minimum of 1 run, one bad or malicious first run sets the estimate                          | Medium | The response carries the sample count so the SDK and dashboard can show low confidence. Developers can raise the minimum per bar.                                                                    |
-| Poisoned data from public keys                                                                     | High   | Task 12: bounds validation, rate limits, quantiles, optional origin allow-list per project.                                                                                                          |
-| One Durable Object per bar becomes a hotspot for a very popular bar                                | Medium | Histogram updates are tiny. If needed, batch reports in the Worker or shard by segment. Not solved in v1.                                                                                            |
-| Better Auth on Workers and D1 needs per-request setup and has had rough edges                      | Medium | Task 6 starts from the current official docs and a known SvelteKit + Drizzle + D1 template.                                                                                                          |
-| Bun and Cloudflare tooling drift (Wrangler, Vitest pool config has changed between versions)       | Low    | Task 1 checks current docs; tests run on Vitest, not `bun test`.                                                                                                                                     |
-| Google sign-in needs an OAuth consent screen, which Google may review before it works for everyone | Low    | Create the Google Cloud OAuth client early in Task 6; GitHub sign-in works meanwhile.                                                                                                                |
-| Cloudflare-specific storage creates lock-in                                                        | Medium | Maths in `packages/core`; storage access behind one small interface in `apps/api`.                                                                                                                   |
+| Risk                                                                                               | Impact | Mitigation                                                                                                                                                                                            |
+| -------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Estimates are no better than a naive bar because durations depend on context                       | High   | Checkpoint A measures this before any dashboard work. Segments (Task 10) are the planned remedy; Task 10 pulled forward after Checkpoint A, SDK pace correction (Task 10b) was measured and dropped.  |
+| With a minimum of 1 run, one bad or malicious first run sets the estimate                          | Medium | The response carries the sample count so the SDK and dashboard can show low confidence. Developers can raise the minimum per bar.                                                                     |
+| Poisoned data from public keys                                                                     | High   | Task 12: bounds validation, rate limits, quantiles, optional origin allow-list per project.                                                                                                           |
+| One Durable Object per bar becomes a hotspot for a very popular bar                                | Medium | Histogram updates are tiny. If needed, batch reports in the Worker or shard by segment. Not solved in v1.                                                                                             |
+| Better Auth on Workers and D1 needs per-request setup and has had rough edges                      | Medium | Task 6 starts from the current official docs and a known SvelteKit + Drizzle + D1 template.                                                                                                           |
+| Bun and Cloudflare tooling drift (Wrangler, Vitest pool config has changed between versions)       | Low    | Task 1 checks current docs; tests run on Vitest, not `bun test`.                                                                                                                                      |
+| Google sign-in needs an OAuth consent screen, which Google may review before it works for everyone | Low    | Create the Google Cloud OAuth client early in Task 6; GitHub sign-in works meanwhile.                                                                                                                 |
+| Cloudflare-specific storage creates lock-in                                                        | Medium | Maths in `packages/core`; storage access behind one small interface in `apps/api`.                                                                                                                    |
+| shadcn-svelte's installer assumes `svelte.config.js` and `$lib`, which this app does not use       | Medium | Task 18 starts from its current docs and is first to touch the UI; if the installer fails, add the components by hand from its registry.                                                              |
+| A 3D hero makes the landing page slow or breaks on weak phones and some browsers                   | High   | Task 19: the scene loads after first paint over working HTML, has a still-image fallback, a lower-detail phone version, pauses off-screen, and must keep Lighthouse mobile performance at 90 or more. |
+| Dashboard screenshots need a signed-in session, but sign-in is OAuth only                          | Medium | Task 17 seeds a test user and session in the local D1 only and refuses to run against a remote database.                                                                                              |
+| Restyling breaks a form action or its no-JavaScript path                                           | Medium | Server actions are untouched; each dashboard task runs every action once locally and keeps the forms posting without JavaScript.                                                                      |
 
 ## Open Questions
 

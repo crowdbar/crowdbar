@@ -537,3 +537,186 @@ Checked on 2026-12-09 from fresh directories: `bun add crowdbar` and `uv add cro
 - [x] All acceptance criteria met across tasks (except Task 10b's, closed when it was dropped)
 - [x] Open questions in `tasks/plan.md` all answered
 - [x] Final review with human (accepted 2026-12-09)
+
+## Phase 5: Look and usability
+
+The site works but is unstyled: no shared navigation, no logo (the favicon is still Svelte's), code blocks overflow on `/docs`, keys and snippets cannot be copied in one click, and the dashboard is one long column of forms. shadcn-svelte is the decided component library (`SPEC.md`) but was never installed. No task in this phase changes server actions, the database, the API or the SDKs.
+
+Commands for every task: `bun run --filter './apps/web' test`, `bun run --filter './apps/web' typecheck`, `bun run lint`, `bun run --filter './apps/web' build`, and `bun run --filter './apps/web' screenshots` (from Task 17) for the visual check.
+
+## Task 17: Screenshots of every page, locally
+
+**Description:** A script that starts the web app locally, signs in a local-only test user, and saves screenshots of every page (landing, docs, privacy, sign-in, projects, a project, a bar, account) at 1280 px and 390 px, using the system's headless Chromium (after the hero animation has settled). It is the visual check for every later task and the material for the owner's reviews.
+
+**Acceptance criteria:**
+
+- [ ] One command writes all 16 screenshots (8 pages × 2 widths) into a gitignored folder
+- [ ] Dashboard pages are captured signed in, with a seeded project, bar and runs, using the local D1 only (no OAuth, nothing sent to Cloudflare)
+- [ ] The test user and session exist only in the local database; the script refuses to run against a remote one
+
+**Verification:**
+
+- [ ] The script runs from a clean checkout after `db:migrate:local`
+- [ ] Manual check: the screenshots match the current site
+
+**Dependencies:** None
+
+**Files likely touched:**
+
+- `apps/web/scripts/screenshots.ts` (new), `apps/web/package.json`, `.gitignore`
+
+**Estimated scope:** Small
+
+## Task 18: Design foundation
+
+**Description:** Install shadcn-svelte (current docs first: this app has no `svelte.config.js` and uses `#lib` imports), set a futuristic dark theme (near-black background, a cyan-to-violet accent used as gradients and soft glows, frosted-glass cards, a self-hosted geometric display font with system fonts for body text), draw a Crowdbar logo (a glowing segmented progress bar) used in the header and as the favicon, and put one shared header (Docs, Demo, Sign in or Projects and account) and footer on every page, public and dashboard.
+
+**Acceptance criteria:**
+
+- [ ] shadcn-svelte installed and its Button used in the header; the app still builds and every existing page works
+- [ ] One dark theme everywhere, with WCAG AA contrast for text and controls (glows and gradients never carry text contrast)
+- [ ] The Crowdbar logo is in the header and is the favicon; no Svelte logo left
+- [ ] The same header and footer on all pages, with the current section marked (`aria-current`)
+
+**Verification:**
+
+- [ ] Tests, typecheck, lint and build pass
+- [ ] Manual check: screenshots of every page at both widths
+
+**Dependencies:** Task 17
+
+**Files likely touched:**
+
+- `apps/web/components.json`, `apps/web/src/routes/layout.css`, `apps/web/src/routes/+layout.svelte`, `apps/web/src/routes/(app)/+layout.svelte`, `apps/web/src/lib/Header.svelte` (new), `apps/web/src/lib/assets/` (logo, favicon); generated `src/lib/components/ui/*` not counted
+
+**Estimated scope:** Medium
+
+## Task 19: 3D hero
+
+**Description:** The first thing a visitor sees: a real-time 3D scene (Three.js through Threlte; current docs first) where the crowd's runs stream in as points of light and converge into a glass progress bar split into its phases, which then fills smoothly with an accurate countdown, next to a naive bar that stalls and jumps. Over it, one line saying what Crowdbar is, a live proof figure: the naive bar's and Crowdbar's mean ETA error, computed in the browser by scoring a batch of simulated demo jobs against the current estimates of the production demo bars (the demo's own maths), shown with the number of runs behind those estimates and the two calls to action (Quickstart, Sign in). The scene is decoration on top of a page that already works without it.
+
+**Acceptance criteria:**
+
+- [ ] The proof figure is computed from the live estimates, never hard-coded; while it loads, or if the API is unreachable, the hero shows no number rather than a stale one
+- [ ] The headline, proof figure and calls to action are plain HTML, visible and usable before the 3D code loads; the scene's code is loaded separately after first paint
+- [ ] With reduced motion, without WebGL, or if the scene fails, a still image of it shows instead, with no error
+- [ ] The scene pauses when off-screen or in a background tab, and runs smoothly on a phone (a lower-detail version at 390 px)
+- [ ] Lighthouse mobile performance score of 90 or more on the landing page
+
+**Verification:**
+
+- [ ] Tests, typecheck, lint and build pass
+- [ ] Manual check: screenshots; the scene in a real browser on desktop and phone; Lighthouse run locally
+
+**Dependencies:** Task 18
+
+**Files likely touched:**
+
+- `apps/web/src/routes/+page.svelte`, `apps/web/src/lib/hero/Hero.svelte` and `Scene.svelte` (new), `apps/web/src/lib/assets/hero-still.webp` (new), `apps/web/package.json`
+
+**Estimated scope:** Medium (the highest-risk task in this phase)
+
+## Task 19b: Landing sections and demo
+
+**Description:** Below the hero: a three-step "how it works" (report phases, Crowdbar learns from every run, the next bar is accurate) as glass cards, the two SDK one-liners, then the demo restyled as a glass panel with its controls grouped, the two bars side by side and the mean error as the headline figure.
+
+**Acceptance criteria:**
+
+- [ ] The demo fits a 390 px screen with no horizontal scrolling, and its controls are labelled groups
+- [ ] The demo behaves exactly as before (`simulated-job` and `local-api` tests pass)
+- [ ] Every section reads in order without the hero (keyboard and screen reader)
+
+**Verification:**
+
+- [ ] Tests, typecheck, lint and build pass
+- [ ] Manual check: screenshots, plus one run of the demo in each mode locally
+
+**Dependencies:** Task 19
+
+**Files likely touched:**
+
+- `apps/web/src/routes/+page.svelte`, `apps/web/src/lib/Demo.svelte`, `apps/web/src/routes/demo/+page.svelte`
+
+**Estimated scope:** Medium
+
+## Checkpoint E1: Look approved
+
+- [ ] Owner reviews Tasks 18 to 19b (theme, logo, header, the hero in a real browser, landing) before the same look spreads to the docs and dashboard
+- [ ] Tests, typecheck, lint and build pass
+
+## Task 20: Docs
+
+**Description:** The quickstart restyled, with the hard-coded "35% → 13%" segment figure replaced by a pointer to the live result on the landing page and demo: a table of contents (a sidebar on desktop, a list at the top on mobile), TypeScript and Python samples in tabs, a copy button on every code block (a small shared component reused by the dashboard), code that scrolls inside its box, and links to the npm and PyPI packages. The privacy page gets the same typography.
+
+**Acceptance criteria:**
+
+- [ ] No code block or table makes the page scroll sideways at 390 px
+- [ ] Every code block has a copy button that copies exactly the code shown, and says it copied
+- [ ] Choosing Python or TypeScript in one tab group switches them all on the page
+
+**Verification:**
+
+- [ ] Tests, typecheck, lint and build pass
+- [ ] Manual check: screenshots; paste each copied sample and compare
+
+**Dependencies:** Checkpoint E1
+
+**Files likely touched:**
+
+- `apps/web/src/routes/docs/+page.svelte`, `apps/web/src/routes/privacy/+page.svelte`, `apps/web/src/lib/CopyButton.svelte` (new)
+
+**Estimated scope:** Medium
+
+## Task 21: Projects list and project page
+
+**Description:** Breadcrumbs (Projects › project › bar); the projects list as cards with a clear "new project" form and empty state; the project page split into tabs (Bars, Keys, Settings) with copy buttons on the keys, a notice after each save, errors next to their field, and project deletion in a separate danger zone opened through a dialog that still asks for the project's name.
+
+**Acceptance criteria:**
+
+- [ ] Each key copies in one click; the secret key, shown once, has a copy button and a clear warning
+- [ ] Every save shows a short notice; every error shows next to the field it concerns
+- [ ] Deleting a project and rotating the secret key go through a dialog (no `confirm()`), and deletion still needs the typed name
+- [ ] Works without JavaScript as before (forms still post)
+
+**Verification:**
+
+- [ ] Tests (including `auth-rules`), typecheck, lint and build pass
+- [ ] Manual check: screenshots, and each action run once locally (create bar, rotate key, origins, restrict, delete)
+
+**Dependencies:** Task 20 (copy button)
+
+**Files likely touched:**
+
+- `apps/web/src/routes/(app)/projects/+page.svelte`, `apps/web/src/routes/(app)/projects/[id]/+page.svelte`, `apps/web/src/lib/Breadcrumbs.svelte` (new)
+
+**Estimated scope:** Medium
+
+## Task 22: Bar page and account
+
+**Description:** The bar page with its SDK snippet in a copyable code block, phases as an ordered editable list, the stats as a readable table with the "runs needed" notice, and bar deletion in a dialog; the account page with account deletion in a dialog that still asks for the email.
+
+**Acceptance criteria:**
+
+- [ ] The SDK snippet copies in one click and matches `sdkSnippet` (its test passes)
+- [ ] Stats read clearly at 390 px (table scrolls inside its box) and say how many runs are still needed
+- [ ] Bar and account deletion use a dialog; account deletion still needs the typed email
+- [ ] Works without JavaScript as before
+
+**Verification:**
+
+- [ ] Tests, typecheck, lint and build pass
+- [ ] Manual check: screenshots, and each action run once locally (edit phases, delete bar, delete a test account)
+
+**Dependencies:** Task 21
+
+**Files likely touched:**
+
+- `apps/web/src/routes/(app)/projects/[id]/bars/[bar]/+page.svelte`, `apps/web/src/routes/(app)/account/+page.svelte`
+
+**Estimated scope:** Medium
+
+## Checkpoint E: Looks finished
+
+- [ ] All Phase 5 acceptance criteria met
+- [ ] Owner reviews the screenshots of every page, desktop and mobile
+- [ ] Deployed to production after the owner's approval
