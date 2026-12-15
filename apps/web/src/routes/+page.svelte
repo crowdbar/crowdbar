@@ -1,4 +1,5 @@
 <script lang="ts">
+import CopyButton from "#lib/CopyButton.svelte";
 import { Button } from "#lib/components/ui/button/index.js";
 import Hero from "#lib/hero/Hero.svelte";
 
@@ -61,6 +62,7 @@ const picked: Record<string, string> = $state({
 		</ol>
 		<div class="grid gap-4 md:grid-cols-2">
 			{#each installs as install (install.lang)}
+				{@const cmd = install.cmds[picked[install.lang] as keyof typeof install.cmds]}
 				<fieldset class="glass min-w-0 space-y-3 p-4">
 					<legend class="sr-only">{install.lang} package manager</legend>
 					<div class="flex flex-wrap items-center gap-1 text-sm">
@@ -72,7 +74,10 @@ const picked: Record<string, string> = $state({
 							</label>
 						{/each}
 					</div>
-					<code class="bg-muted block overflow-x-auto rounded-md px-3 py-2 font-mono text-sm whitespace-nowrap">{install.cmds[picked[install.lang] as keyof typeof install.cmds]}</code>
+					<div class="bg-muted flex items-center rounded-md py-1 pr-1 pl-3">
+						<code class="min-w-0 flex-1 overflow-x-auto font-mono text-sm whitespace-nowrap">{cmd}</code>
+						<CopyButton text={cmd} />
+					</div>
 				</fieldset>
 			{/each}
 		</div>
