@@ -711,15 +711,17 @@ Done on 2026-12-16: a browser script ran every action on a fresh local project, 
 
 **Acceptance criteria:**
 
-- [ ] The SDK snippet copies in one click and matches `sdkSnippet` (its test passes)
-- [ ] Stats read clearly at 390 px (table scrolls inside its box) and say how many runs are still needed
-- [ ] Bar and account deletion use a dialog; account deletion still needs the typed email
-- [ ] Works without JavaScript as before
+- [x] The SDK snippet copies in one click and matches `sdkSnippet` (its test passes)
+- [x] Stats read clearly at 390 px (table scrolls inside its box) and say how many runs are still needed
+- [x] Bar and account deletion use a dialog; account deletion still needs the typed email
+- [x] Works without JavaScript as before
 
 **Verification:**
 
-- [ ] Tests, typecheck, lint and build pass
-- [ ] Manual check: screenshots, and each action run once locally (edit phases, delete bar, delete a test account)
+- [x] Tests, typecheck, lint and build pass
+- [x] Manual check: screenshots, and each action run once locally (edit phases, delete bar, delete a test account)
+
+Done on 2026-12-16: a browser script, with and without JavaScript, on a fresh bar: added three phases, moved one, renamed one (checked after a reload), saved minimum runs (Saved), compared the snippet shown and copied with `sdkSnippet` for the new phase order (equal), deleted the bar through its dialog, then deleted two throwaway local accounts (a wrong email first: the error shows inside the dialog; afterwards `/projects` sends to sign-in). No native `confirm()`, no page errors. Found and fixed on the way, older than this task: typing a bar or phase name wiped it as soon as its slug updated, because `value` bound to `form` was re-applied; those inputs now use `defaultValue`, and a failed no-JS post still brings back what was typed. The stats tables scroll inside their box; at 390 px they fit.
 
 **Dependencies:** Task 21
 

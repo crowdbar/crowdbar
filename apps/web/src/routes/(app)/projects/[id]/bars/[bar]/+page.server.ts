@@ -23,7 +23,8 @@ async function loadBar({
 	return { ownerId, project, bar };
 }
 
-// Runs a mutation, turning validation errors into a form error tagged with the action.
+// Runs a mutation, turning validation errors into a form error tagged with the action;
+// success is tagged too, for the page's "Saved" notice.
 async function attempt<V extends Record<string, string>>(
 	action: string,
 	values: V,
@@ -36,6 +37,7 @@ async function attempt<V extends Record<string, string>>(
 			return fail(400, { action, ...values, error: e.message });
 		throw e;
 	}
+	return { action, saved: true };
 }
 
 function phaseIn(bar: { phases: { id: string }[] }, id: string) {

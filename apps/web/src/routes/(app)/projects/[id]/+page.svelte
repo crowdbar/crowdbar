@@ -59,7 +59,8 @@ const keep =
 			<div class="grid gap-3 sm:grid-cols-2">
 				<label class="space-y-1.5">
 					<span class="block text-sm">Name</span>
-					<input name="name" required maxlength="100" placeholder="Video export" value={form?.name ?? ""} oninput={(e) => { if (!slugEdited) slug = slugify(e.currentTarget.value); }} class="field" />
+					<!-- defaultValue, not value: a value bound to `form` would be re-applied, wiping what was typed, whenever the slug updates. -->
+					<input name="name" required maxlength="100" placeholder="Video export" defaultValue={form?.name ?? ""} oninput={(e) => { if (!slugEdited) slug = slugify(e.currentTarget.value); }} class="field" />
 				</label>
 				<label class="space-y-1.5">
 					<span class="block text-sm">Slug, used in the SDK</span>
