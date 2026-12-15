@@ -126,7 +126,7 @@ Passed on 2026-11-16: segments kept, pace correction dropped, Task 6 next.
 - [x] Task 17: Screenshots of every page, locally
 - [x] Task 18: Design foundation (shadcn-svelte, theme, logo, shared header)
 - [x] Task 19: 3D hero
-- [ ] Task 19b: Landing sections and demo
+- [x] Task 19b: Landing sections and demo
 
 ### Checkpoint E1: Look approved
 

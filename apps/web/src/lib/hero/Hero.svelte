@@ -76,7 +76,7 @@ onMount(() => {
 });
 </script>
 
-<section class="relative mx-auto grid max-w-6xl items-center gap-6 px-4 pt-10 pb-6 sm:px-6 md:grid-cols-[1fr_1.15fr] md:pt-20">
+<section class="relative mx-auto grid max-w-5xl items-center gap-6 px-4 pt-10 pb-6 sm:px-6 md:grid-cols-[1fr_1.15fr] md:pt-20">
 	<div class="relative z-10 space-y-6">
 		<h1 class="font-display text-4xl leading-[1.05] font-bold sm:text-5xl lg:text-6xl">
 			Progress bars that <span class="text-glow">know</span> how long the job really takes

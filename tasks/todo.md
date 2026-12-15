@@ -628,14 +628,16 @@ Done on 2026-12-15 with plain three.js rather than Threlte (one dependency fewer
 
 **Acceptance criteria:**
 
-- [ ] The demo fits a 390 px screen with no horizontal scrolling, and its controls are labelled groups
-- [ ] The demo behaves exactly as before (`simulated-job` and `local-api` tests pass)
-- [ ] Every section reads in order without the hero (keyboard and screen reader)
+- [x] The demo fits a 390 px screen with no horizontal scrolling, and its controls are labelled groups
+- [x] The demo behaves exactly as before (`simulated-job` and `local-api` tests pass)
+- [x] Every section reads in order without the hero (keyboard and screen reader)
 
 **Verification:**
 
-- [ ] Tests, typecheck, lint and build pass
-- [ ] Manual check: screenshots, plus one run of the demo in each mode locally
+- [x] Tests, typecheck, lint and build pass
+- [x] Manual check: screenshots, plus one run of the demo in each mode locally
+
+Done on 2026-12-15: ten runs in each mode on a 390 px phone with no sideways scrolling and no page errors; the choices are radio cards (native inputs, grouped in fieldsets with legends); sections follow the hero in heading order (h1, then h2 sections).
 
 **Dependencies:** Task 19
 
