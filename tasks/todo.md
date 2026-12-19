@@ -775,7 +775,7 @@ Done on 2026-12-19, released the same day (both SDKs 0.1.3 on npm and PyPI, site
 
 - [x] After an exception inside `with crowdbar.run(...)`, `progress` and `remaining_ms` keep their values from before the failure (test first)
 - [x] `llms.txt` and both READMEs cover the four gaps; the shared samples test still passes
-- [ ] Released as 0.1.4 (Python fix, npm README) and the site deployed, with the owner's approval
+- [x] Released as 0.1.4 (Python fix, npm README) and the site deployed, with the owner's approval
 
 **Verification:**
 
@@ -788,3 +788,5 @@ Done on 2026-12-19, released the same day (both SDKs 0.1.3 on npm and PyPI, site
 - `packages/sdk-python/src/crowdbar/client.py`, `packages/sdk-python/tests/test_client.py`, both READMEs, `apps/web/src/lib/docs-samples.ts`
 
 **Estimated scope:** Small
+
+Done on 2026-12-19: both SDKs 0.1.4 on npm and PyPI, the site in production (`llms.txt` and `/docs` carry the options, the redraw example and the exit notes; `/privacy` gives contact@crowdbar.dev). The Python redraw example was run for real before release. On the way, CI caught that ruff formats Python code inside the README, so the shared sample follows PEP 8 blank lines.
