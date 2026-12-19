@@ -738,3 +738,31 @@ Done on 2026-12-16: a browser script, with and without JavaScript, on a fresh ba
 - [x] Deployed to production after the owner's approval
 
 Passed on 2026-12-16: the owner reviewed every page and approved; production deployed by the CI workflow (run 49675569237, approved in the `production` environment). Checked after: every public page answers 200, `/projects` redirects to sign-in, the landing page shows the new sections and the live figure (49% → 11% from 20 runs) with no page errors.
+
+## Phase 6: Easy for coding agents
+
+## Task 23: Docs where agents look
+
+**Description:** Coding agents learn a library from its types, its package README and `llms.txt`. Doc comments on every public export of both SDKs (shipped in the `.d.ts` and the Python package), full READMEs for both packages, and `crowdbar.dev/llms.txt` with the quickstart and API reference as plain text. The code samples live in one module used by `/docs` and `llms.txt`, and a test checks that both READMEs carry the same samples, so the four places cannot drift apart. Then a 0.1.3 release of both SDKs through the Publish SDKs workflow, with the owner's approval.
+
+**Acceptance criteria:**
+
+- [x] Every public export of both SDKs has a doc comment saying what it does and what happens on failure; the built `.d.ts` keeps them
+- [x] Both READMEs cover install, the full example, failure behaviour, segments, keys and links to the docs
+- [x] `https://crowdbar.dev/llms.txt` serves the quickstart and API reference as plain text, linked from `/docs`
+- [x] A test fails if a README or `llms.txt` drifts from the samples shown on `/docs`
+
+**Verification:**
+
+- [x] Tests, typecheck, lint and build pass; `uv run pytest`
+- [x] Manual check: the built `.d.ts` has the comments; `uv build` README renders; `llms.txt` served by the dev server
+
+Done on 2026-12-19, release pending: doc comments on every public export (16 in the built `client.d.ts`, 9 in `progress.d.ts`; Python docstrings on `Crowdbar`, `run`, `Run`, `phase`, `finish`, `ready`, `progress`); both READMEs rewritten (the sdist carries 2,719 characters of Markdown); `/llms.txt` prerendered from `#lib/docs-samples.ts` and linked from `/docs`. `test/docs-samples.test.ts` fails on a one-word change to a README sample (tried). The 0.1.3 release goes through the Publish SDKs workflow once the owner approves.
+
+**Dependencies:** Checkpoint E
+
+**Files likely touched:**
+
+- `packages/sdk/src/*.ts`, `packages/sdk/README.md`, `packages/sdk-python/src/crowdbar/*.py`, `packages/sdk-python/README.md`, `apps/web/src/lib/docs-samples.ts` (new), `apps/web/src/routes/llms.txt/+server.ts` (new), `apps/web/src/routes/docs/+page.svelte`
+
+**Estimated scope:** Medium

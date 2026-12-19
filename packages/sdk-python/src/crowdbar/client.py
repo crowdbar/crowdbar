@@ -40,7 +40,27 @@ def urllib_transport(method, url, headers, body, timeout):
 
 
 class Crowdbar:
-    """Reads estimates and reports runs. Never raises into the host code."""
+    """The Crowdbar client: reads estimates and reports runs. Never raises into your code.
+
+    Create one per process and reuse it, so estimates are cached (60 seconds).
+
+    Args:
+        key: The project's public key (``cb_pub_…``) from https://crowdbar.dev/projects. Not a
+            secret. A wrong key never raises: runs just get no estimate.
+        base_url: The API base URL.
+        timeout: Seconds :meth:`run` waits for an estimate, and each report may take.
+        transport: Replaces the HTTP layer, for tests.
+        clock: A millisecond clock, for tests.
+
+    Example::
+
+        crowdbar = Crowdbar(key="cb_pub_...")
+        with crowdbar.run("video-export") as run:
+            with run.phase("decode"):
+                decode()
+            with run.phase("encode"):
+                encode()
+    """
 
     def __init__(
         self,
@@ -63,7 +83,20 @@ class Crowdbar:
         atexit.register(self._drain, self.exit_wait)
 
     def run(self, bar: str, segment: str | None = None) -> Run:
-        """Starts a run; waits at most `timeout` seconds for the estimate."""
+        """Starts a run of a bar, identified by the slug set in the dashboard.
+
+        Waits at most ``timeout`` seconds (3 by default) for the estimate. Never raises: without
+        an estimate (too few runs yet, a slow network, a wrong key or bar name) the run still
+        works and reports, with ``ready`` False. Use it as a context manager: an exception inside
+        the block reports nothing, so a failed job does not skew the estimate.
+
+        Args:
+            bar: The bar's slug.
+            segment: What makes this run slower or faster, when your code knows it (a device
+                class, a file size bucket, a region; 1 to 64 characters, up to 100 per bar). Each
+                segment gets its own estimate, falling back to the bar's overall one until it has
+                enough runs. Never put personal data here.
+        """
         return Run(self, bar, segment, self._estimate(bar, segment))
 
     def now(self) -> float:
@@ -143,7 +176,11 @@ def _header(headers: dict, name: str) -> str:
 
 
 class Run:
-    """One execution of a bar. Use as a context manager, or call finish()."""
+    """One execution of a bar's job, from :meth:`Crowdbar.run`.
+
+    Use it as a context manager, which finishes the run only if the block succeeds, or call
+    :meth:`finish` yourself, and only when the job succeeded.
+    """
 
     def __init__(self, client: Crowdbar, bar: str, segment: str | None, estimate):
         self._client = client
@@ -166,14 +203,22 @@ class Run:
             self._finished = True
 
     def phase(self, name: str) -> _Phase:
-        """Ends the current phase (if any) and starts this one; as a context manager, ends it on exit."""
+        """Ends the current phase (if any) and starts this one; as a context manager, ends it on exit.
+
+        ``name`` is a phase slug defined on the bar; unknown ones are ignored by the API and
+        logged once per bar (logger ``crowdbar``). Does nothing after the run finished.
+        """
         if not self._finished and (self._current is None or self._current[0] != name):
             self._end_current()
             self._current = (name, self._client.now())
         return _Phase(self, name)
 
     def finish(self) -> None:
-        """Ends the current phase and sends the report. Later calls do nothing."""
+        """Ends the current phase and sends the timings in a background thread.
+
+        Failures are dropped; at exit, the interpreter waits up to ``timeout`` seconds for reports
+        still in flight. Call it only when the job succeeded. Later calls do nothing.
+        """
         if self._finished:
             return
         self._end_current()
@@ -189,11 +234,16 @@ class Run:
 
     @property
     def ready(self) -> bool:
+        """Whether an estimate was available. Without one, progress is 0 until the run finishes."""
         return self._estimate is not None
 
     @property
     def progress(self) -> float:
-        """From 0 to 1; never goes backwards and reaches 1 only once the run is finished."""
+        """From 0 to 1. Never goes backwards and reaches 1 only once the run is finished.
+
+        Moves ahead when a phase ends sooner than expected; a phase that overruns holds just short
+        of its end. Read it whenever you redraw your bar.
+        """
         return self._snapshot()[0]
 
     @property

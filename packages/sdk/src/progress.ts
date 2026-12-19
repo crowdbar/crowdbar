@@ -1,12 +1,24 @@
+/** One phase of an estimate, as the API returns it. Durations in milliseconds. */
 export type EstimatePhase = {
+	/** The phase slug. */
 	phase: string;
+	/** Median duration. */
 	p50: number;
+	/** 90th percentile duration. */
 	p90: number;
+	/** How many runs the estimate comes from. */
 	samples: number;
 };
+/** A run's progress, from `Run.progress()` or `Run.onProgress()`. */
 export type Progress = {
+	/** Whether an estimate was available. Without one, progress is 0 until the run finishes. */
 	ready: boolean;
+	/**
+	 * From 0 to 1. Never goes backwards, stays below 1 until the run finishes, and moves ahead
+	 * when a phase ends sooner than expected; a phase that overruns holds just short of its end.
+	 */
 	progress: number;
+	/** Estimated milliseconds left, or null without an estimate. */
 	remainingMs: number | null;
 };
 

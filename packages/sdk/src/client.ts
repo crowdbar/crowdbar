@@ -4,23 +4,50 @@ import {
 	type Progress,
 } from "./progress.js";
 
+/** Options for {@link Crowdbar}. */
 export type CrowdbarOptions = {
-	// The project's public key from the dashboard; the API rejects requests without one.
+	/**
+	 * The project's public key (`cb_pub_…`) from https://crowdbar.dev/projects. It ships inside
+	 * your app and is not a secret. A wrong key never throws: runs just get no estimate.
+	 */
 	key: string;
+	/** The API base URL. Defaults to `https://api.crowdbar.dev/v1`. */
 	baseUrl?: string;
-	// How long start() waits for an estimate before giving up.
+	/** How long {@link Crowdbar.start} waits for an estimate before going on without one. Defaults to 3000. */
 	timeoutMs?: number;
+	/** The fetch implementation to use. Defaults to the global `fetch`. */
 	// A plain signature, not typeof fetch, so wrappers type-check under Bun's types too.
 	fetch?: (input: string, init?: RequestInit) => Promise<Response>;
+	/** A millisecond clock, for tests. Defaults to `performance.now()`. */
 	now?: () => number;
 };
 
-export type StartOptions = { segment?: string };
+/** Options for {@link Crowdbar.start}. */
+export type StartOptions = {
+	/**
+	 * What makes this run slower or faster, when your app knows it: a device class, a file size
+	 * bucket, a region (1 to 64 characters, up to 100 per bar). Each segment gets its own estimate,
+	 * falling back to the bar's overall one until it has enough runs. Never put personal data here.
+	 */
+	segment?: string;
+};
 
 const LISTENER_INTERVAL_MS = 100;
 // Used when the API sends no max-age.
 const DEFAULT_TTL_MS = 60_000;
 
+/**
+ * The Crowdbar client: reads estimates and reports runs. Create one per app and reuse it, so
+ * estimates are cached (60 seconds). It never throws into your app.
+ *
+ * @example
+ * const crowdbar = new Crowdbar({ key: "cb_pub_..." });
+ * const run = await crowdbar.start("video-export");
+ * run.onProgress(({ progress, remainingMs }) => draw(progress, remainingMs));
+ * run.phase("decode"); // ...
+ * run.phase("encode"); // ...
+ * run.finish(); // only when the job succeeded
+ */
 export class Crowdbar {
 	private readonly key: string;
 	private readonly baseUrl: string;
@@ -46,7 +73,12 @@ export class Crowdbar {
 		this.now = options.now ?? (() => performance.now());
 	}
 
-	// Never rejects: without an estimate the run still works and reports, with ready: false.
+	/**
+	 * Starts a run of a bar, identified by the slug set in the dashboard. Waits at most
+	 * `timeoutMs` (3 s by default) for the estimate. Never rejects: without an estimate (too few
+	 * runs yet, a slow network, a wrong key or bar name) the run still works and reports, with
+	 * `ready: false`. Call {@link Run.phase} as each phase begins, then {@link Run.finish}.
+	 */
 	async start(bar: string, options: StartOptions = {}): Promise<Run> {
 		const cacheKey = JSON.stringify([bar, options.segment ?? null]);
 		let cached = this.cache.get(cacheKey);
@@ -116,6 +148,11 @@ export class Crowdbar {
 	}
 }
 
+/**
+ * One execution of a bar's job, from {@link Crowdbar.start}. Mark phases with {@link Run.phase},
+ * read progress with {@link Run.onProgress} or {@link Run.progress}, and call {@link Run.finish}
+ * only when the job succeeded: a failed job must report nothing, so it does not skew the estimate.
+ */
 export class Run {
 	private readonly durations = new Map<string, number>();
 	private current?: { phase: string; startedAt: number };
@@ -131,7 +168,10 @@ export class Run {
 		private readonly estimate: EstimatePhase[] | null,
 	) {}
 
-	// Ends the current phase (if any) and starts this one.
+	/**
+	 * Ends the current phase (if any) and starts this one. `name` is a phase slug defined on the
+	 * bar; unknown ones are ignored by the API and logged once per bar. Does nothing after finish().
+	 */
 	phase(name: string): void {
 		if (this.finished || this.current?.phase === name) return;
 		this.endCurrent();
@@ -139,7 +179,11 @@ export class Run {
 		this.emit();
 	}
 
-	// Ends the current phase and sends the report. Later calls do nothing.
+	/**
+	 * Ends the current phase and sends the timings in the background (failures are dropped).
+	 * Call it only when the job succeeded; for a failed job, skip it and stop the updates with the
+	 * function {@link Run.onProgress} returned. Later calls do nothing.
+	 */
 	finish(): void {
 		if (this.finished) return;
 		this.endCurrent();
@@ -158,6 +202,7 @@ export class Run {
 		clearInterval(this.timer);
 	}
 
+	/** The current progress and time left; the same value {@link Run.onProgress} sends. */
 	progress(): Progress {
 		if (!this.estimate)
 			return {
@@ -176,7 +221,11 @@ export class Run {
 		return { ...p, progress: this.last };
 	}
 
-	// Called on every phase change and every 100 ms until finish(). Returns an unsubscribe function.
+	/**
+	 * Calls `listener` on every phase change and every 100 ms until {@link Run.finish}. Returns a
+	 * function that stops the updates; until then the timer keeps a script running. Errors thrown
+	 * by the listener are swallowed.
+	 */
 	onProgress(listener: (p: Progress) => void): () => void {
 		this.listeners.add(listener);
 		if (!this.timer && !this.finished)

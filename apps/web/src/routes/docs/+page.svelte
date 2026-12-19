@@ -1,6 +1,9 @@
 <script lang="ts">
 import CodeBlock from "#lib/CodeBlock.svelte";
+import { SAMPLES } from "#lib/docs-samples.js";
 import InstallPicker from "#lib/InstallPicker.svelte";
+
+const { ts, py, runBody, estimate } = SAMPLES;
 
 const SECTIONS = [
 	{ id: "project", title: "Create a project and a bar" },
@@ -16,65 +19,6 @@ const LANGS = [
 ] as const;
 // One choice for the whole page: every tab group shows the same language.
 let lang = $state<"ts" | "py">("ts");
-
-// Code samples as strings, so braces need no escaping; keep them in step with SPEC.md and both SDKs.
-const ts = `import { Crowdbar } from "crowdbar";
-
-const crowdbar = new Crowdbar({ key: "cb_pub_..." });
-const run = await crowdbar.start("video-export", { segment: "mobile" });
-
-const stop = run.onProgress(({ ready, progress, remainingMs }) => {
-	// draw your bar: progress goes from 0 to 1, remainingMs is null until ready
-});
-
-run.phase("decode"); // starts decode
-run.phase("encode"); // ends decode, starts encode
-run.phase("upload");
-run.finish(); // ends upload, sends the timings and stops the updates
-// if the job fails instead: call stop() and never finish(), and nothing is sent`;
-
-const py = `from crowdbar import Crowdbar
-
-crowdbar = Crowdbar(key="cb_pub_...")
-
-with crowdbar.run("video-export", segment="mobile") as run:
-    with run.phase("decode"):
-        decode()  # run.progress and run.remaining_ms are live: read them when you redraw
-    with run.phase("encode"):
-        encode()
-    with run.phase("upload"):
-        upload()
-# leaving the block sends the timings; an exception inside it sends nothing`;
-
-const runBody = `POST https://api.crowdbar.dev/v1/runs
-Authorization: Bearer cb_pub_...
-
-{
-	"bar": "video-export",
-	"segment": "mobile",
-	"phases": [
-		{ "phase": "decode", "ms": 1240 },
-		{ "phase": "encode", "ms": 8730 },
-		{ "phase": "upload", "ms": 2105 }
-	]
-}
-
-→ 202 { "ignored": [] }`;
-
-const estimate = `GET https://api.crowdbar.dev/v1/bars/video-export/estimate?segment=mobile
-Authorization: Bearer cb_pub_...
-
-→ 200 {
-	"bar": "video-export",
-	"segment": "mobile",
-	"fallback": false,
-	"ready": true,
-	"phases": [
-		{ "phase": "decode", "p50": 1200, "p90": 2100, "samples": 57 },
-		{ "phase": "encode", "p50": 8400, "p90": 13900, "samples": 57 },
-		{ "phase": "upload", "p50": 2000, "p90": 4800, "samples": 57 }
-	]
-}`;
 </script>
 
 <svelte:head><title>Quickstart · Crowdbar</title></svelte:head>
@@ -106,6 +50,7 @@ Authorization: Bearer cb_pub_...
 		<header class="space-y-3">
 			<h1 class="text-4xl font-medium">Quickstart</h1>
 			<p class="text-muted-foreground text-lg">From a new project to a progress bar that learns, in three steps.</p>
+			<p class="text-muted-foreground text-sm">Using a coding agent? The same docs as plain text: <a href="/llms.txt" class="underline underline-offset-4">/llms.txt</a>.</p>
 		</header>
 
 		<section id="project" class="space-y-3">
