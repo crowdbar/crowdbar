@@ -29,6 +29,23 @@ with crowdbar.run("video-export", segment="mobile") as run:
         upload()
 # leaving the block sends the timings; an exception inside it sends nothing`,
 
+	pyRedraw: `import threading
+
+def redraw(run, done):
+    while not done.wait(0.1):  # every 100 ms until the job ends
+        left = "?" if run.remaining_ms is None else f"{run.remaining_ms / 1000:.1f} s"
+        print(f"\\r{run.progress:4.0%}  {left} left", end="", flush=True)
+
+with crowdbar.run("video-export") as run:
+    done = threading.Event()
+    threading.Thread(target=redraw, args=(run, done), daemon=True).start()
+    try:
+        with run.phase("decode"):
+            decode()
+        with run.phase("encode"):
+            encode()
+    finally:
+        done.set()`,
 	runBody: `POST https://api.crowdbar.dev/v1/runs
 Authorization: Bearer cb_pub_...
 
@@ -81,6 +98,18 @@ ${SAMPLES.ts}
 ${SAMPLES.py}
 \`\`\`
 
+In Python, nothing redraws while a phase blocks: read the run from your own thread or UI loop, for example:
+
+\`\`\`python
+${SAMPLES.pyRedraw}
+\`\`\`
+
+## Options
+
+- TypeScript: \`new Crowdbar({ key, baseUrl, timeoutMs })\`. \`baseUrl\` defaults to \`https://api.crowdbar.dev/v1\`; \`timeoutMs\` (default 3000) is how long \`start()\` waits for an estimate. \`crowdbar.start(bar, { segment })\`.
+- Python: \`Crowdbar(key, base_url="https://api.crowdbar.dev/v1", timeout=3.0)\`, \`timeout\` in seconds. \`crowdbar.run(bar, segment=None)\`.
+- Create one client per app or process and reuse it, so estimates stay cached.
+
 ## Behaviour to rely on
 
 - The SDKs never throw or raise into your app. Without an estimate (too few runs yet, a slow network, a wrong key or bar name), \`ready\` is false, \`remainingMs\` / \`remaining_ms\` is null, and the run still reports its timings.
@@ -88,7 +117,9 @@ ${SAMPLES.py}
 - A failed job must report nothing, so it does not skew the estimate: in TypeScript, never call \`finish()\` (call the function returned by \`onProgress\` to stop the updates); in Python, an exception inside \`with crowdbar.run(...)\` sends nothing.
 - \`phase(name)\` ends the current phase and starts the next; \`finish()\` ends the last one and sends the report. Phase names are the slugs defined on the bar; unknown ones are ignored and logged once per bar.
 - Progress goes from 0 to 1, never backwards, stays below 1 until the run finishes, and moves ahead when a phase ends sooner than expected. A phase that runs longer than its estimate holds just short of its end.
-- In TypeScript, \`onProgress\` calls you on every phase change and every 100 ms until \`finish()\`. In Python, read \`run.progress\` and \`run.remaining_ms\` whenever you redraw.
+- In TypeScript, \`onProgress\` calls you on every phase change and every 100 ms until \`finish()\`; until then its timer keeps a Node or Bun script running, so call \`finish()\` or the returned \`stop()\`. In Python, read \`run.progress\` and \`run.remaining_ms\` whenever you redraw; after a failure they stay where the job stopped.
+- In Python, \`with run.phase(...)\` ends the phase when its block exits, so time between blocks is not counted; \`run.phase(name)\` without \`with\` runs until the next phase, like TypeScript.
+- A script may exit right after \`finish()\`: in TypeScript the report is sent with \`keepalive\` (it survives a page change) and the pending request keeps Node or Bun running until it is sent; in Python the interpreter waits up to \`timeout\` seconds at exit for reports still in flight.
 - Estimates are cached for 60 seconds, by the API and by the SDK.
 
 ## Segments

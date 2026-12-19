@@ -766,3 +766,25 @@ Done on 2026-12-19, released the same day (both SDKs 0.1.3 on npm and PyPI, site
 - `packages/sdk/src/*.ts`, `packages/sdk/README.md`, `packages/sdk-python/src/crowdbar/*.py`, `packages/sdk-python/README.md`, `apps/web/src/lib/docs-samples.ts` (new), `apps/web/src/routes/llms.txt/+server.ts` (new), `apps/web/src/routes/docs/+page.svelte`
 
 **Estimated scope:** Medium
+
+## Task 24: Fixes from the agent integration test
+
+**Description:** A subagent with only `llms.txt` and the published 0.1.3 packages integrated Crowdbar in both languages on the first try (2026-12-19), and reported four gaps and one bug. Document the constructor options (`baseUrl`/`base_url`, `timeoutMs`/`timeout`), how to redraw from Python while a phase blocks, what happens when a script exits right after `finish()`, and that an `onProgress` timer keeps a script alive. Fix the Python bug: after a failed run, `run.progress` returned 1.0 (a full bar for a failed job).
+
+**Acceptance criteria:**
+
+- [x] After an exception inside `with crowdbar.run(...)`, `progress` and `remaining_ms` keep their values from before the failure (test first)
+- [x] `llms.txt` and both READMEs cover the four gaps; the shared samples test still passes
+- [ ] Released as 0.1.4 (Python fix, npm README) and the site deployed, with the owner's approval
+
+**Verification:**
+
+- [x] Tests, typecheck, lint and build pass; `uv run pytest`
+
+**Dependencies:** Task 23
+
+**Files likely touched:**
+
+- `packages/sdk-python/src/crowdbar/client.py`, `packages/sdk-python/tests/test_client.py`, both READMEs, `apps/web/src/lib/docs-samples.ts`
+
+**Estimated scope:** Small

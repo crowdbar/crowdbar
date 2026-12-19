@@ -3,7 +3,7 @@ import CodeBlock from "#lib/CodeBlock.svelte";
 import { SAMPLES } from "#lib/docs-samples.js";
 import InstallPicker from "#lib/InstallPicker.svelte";
 
-const { ts, py, runBody, estimate } = SAMPLES;
+const { ts, py, pyRedraw, runBody, estimate } = SAMPLES;
 
 const SECTIONS = [
 	{ id: "project", title: "Create a project and a bar" },
@@ -73,9 +73,15 @@ let lang = $state<"ts" | "py">("ts");
 			<CodeBlock code={lang === "ts" ? ts : py}>
 				{#snippet header()}{@render langTabs("time")}{/snippet}
 			</CodeBlock>
+			{#if lang === "py"}
+				<p>Nothing redraws while a phase blocks: read the run from your own thread or UI loop, for example:</p>
+				<CodeBlock code={pyRedraw}>
+					{#snippet header()}<span class="font-mono">Redraw from a thread</span>{/snippet}
+				</CodeBlock>
+			{/if}
 			<p class="text-muted-foreground text-sm">The first runs report timings; estimates start once a bar has its minimum number of runs (1 by default, set per bar). A failed job should report nothing, so it does not skew the estimate: in TypeScript, never call <code>finish()</code>; in Python, an exception inside <code>with crowdbar.run(...)</code> does it for you.</p>
 			<p class="text-muted-foreground text-sm">In TypeScript, <code>onProgress</code> calls you on every phase change and every 100 ms until <code>finish()</code>, and returns a function that stops the updates (until then its timer keeps a script running). In Python, read the properties whenever you redraw. Progress stays below 100% until the run finishes, and moves ahead when a phase ends sooner than expected.</p>
-			<p class="text-muted-foreground text-sm"><code>start()</code> and <code>run()</code> wait at most 3 seconds for the estimate (<code>timeoutMs</code> in TypeScript, <code>timeout</code> in seconds in Python). Without one in time (a slow network, a wrong key or bar name, or too few runs yet), the run goes on with <code>ready</code> false and still reports.</p>
+			<p class="text-muted-foreground text-sm"><code>start()</code> and <code>run()</code> wait at most 3 seconds for the estimate (<code>timeoutMs</code> in TypeScript, <code>timeout</code> in seconds in Python; point the SDK at another server with <code>baseUrl</code> or <code>base_url</code>). Without one in time (a slow network, a wrong key or bar name, or too few runs yet), the run goes on with <code>ready</code> false and still reports.</p>
 		</section>
 
 		<section id="segments" class="space-y-3">

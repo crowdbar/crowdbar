@@ -29,13 +29,50 @@ with crowdbar.run("video-export", segment="mobile") as run:
 # leaving the block sends the timings; an exception inside it sends nothing
 ```
 
+## Redraw while a phase runs
+
+Nothing redraws while a phase blocks: read the run from your own thread or UI loop, for example:
+
+```python
+import threading
+
+def redraw(run, done):
+    while not done.wait(0.1):  # every 100 ms until the job ends
+        left = "?" if run.remaining_ms is None else f"{run.remaining_ms / 1000:.1f} s"
+        print(f"\r{run.progress:4.0%}  {left} left", end="", flush=True)
+
+with crowdbar.run("video-export") as run:
+    done = threading.Event()
+    threading.Thread(target=redraw, args=(run, done), daemon=True).start()
+    try:
+        with run.phase("decode"):
+            decode()
+        with run.phase("encode"):
+            encode()
+    finally:
+        done.set()
+```
+
+## Options
+
+```python
+Crowdbar(
+    key="cb_pub_...",  # the project's public key
+    base_url="https://api.crowdbar.dev/v1",  # the default; point it at your own server if needed
+    timeout=3.0,  # the default, in seconds: how long run() waits for an estimate
+)
+```
+
+Create one client per process and reuse it, so estimates stay cached (60 seconds).
+
 ## Behaviour to rely on
 
 - **It never raises into your code.** Without an estimate (too few runs yet, a slow network, a wrong key or bar name), `run.ready` is false, `run.remaining_ms` is None, and the run still reports its timings.
 - `crowdbar.run()` waits at most 3 seconds for the estimate (`timeout`, in seconds).
 - **A failed job reports nothing**, so it does not skew the estimate: an exception inside `with crowdbar.run(...)` sends nothing. Without the `with` block, call `run.finish()` only when the job succeeded.
 - `run.phase(name)` ends the current phase and starts the next (as a context manager, it also ends on exit). Names are the phase slugs defined on the bar; unknown ones are ignored and logged once per bar (logger `crowdbar`).
-- `run.progress` goes from 0 to 1, never backwards, and reaches 1 only when the run finishes. Read it, and `run.remaining_ms`, whenever you redraw.
+- `run.progress` goes from 0 to 1, never backwards, and reaches 1 only when the run finishes; after a failure it stays where the job stopped. Read it, and `run.remaining_ms`, whenever you redraw.
+- `with run.phase(...)` ends the phase when its block exits, so time between blocks is not counted; `run.phase(name)` without `with` runs until the next phase.
 - Reports are sent in a background thread; at exit, the interpreter waits up to `timeout` seconds for those still in flight.
 
 ## Segments

@@ -131,3 +131,18 @@ def test_warns_once_per_bar_about_ignored_phases(clock, caplog):
     warnings = [r for r in caplog.records if r.name == "crowdbar"]
     assert len(warnings) == 1
     assert '"decod"' in warnings[0].getMessage()
+
+
+def test_a_failed_run_keeps_its_progress_instead_of_showing_a_full_bar(clock):
+    crowdbar = make(FakeApi(estimate=ESTIMATE), clock)
+    try:
+        with crowdbar.run("export") as run:
+            run.phase("decode")
+            clock.ms += 500
+            before = (run.progress, run.remaining_ms)
+            raise ValueError("job failed")
+    except ValueError:
+        pass
+    clock.ms += 10_000
+    assert (run.progress, run.remaining_ms) == before
+    assert run.progress < 1

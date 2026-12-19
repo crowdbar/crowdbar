@@ -8,6 +8,7 @@ describe("docs samples", () => {
 	it("are in both SDK READMEs", () => {
 		expect(tsReadme).toContain(SAMPLES.ts);
 		expect(pyReadme).toContain(SAMPLES.py);
+		expect(pyReadme).toContain(SAMPLES.pyRedraw);
 	});
 
 	it("are all in llms.txt, which is plain text with no markup", () => {

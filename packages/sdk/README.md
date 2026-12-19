@@ -31,6 +31,18 @@ run.finish(); // ends upload, sends the timings and stops the updates
 // if the job fails instead: call stop() and never finish(), and nothing is sent
 ```
 
+## Options
+
+```ts
+new Crowdbar({
+	key: "cb_pub_...", // the project's public key
+	baseUrl: "https://api.crowdbar.dev/v1", // the default; point it at your own server if needed
+	timeoutMs: 3000, // the default: how long start() waits for an estimate
+});
+```
+
+Create one client per app and reuse it, so estimates stay cached (60 seconds).
+
 ## Behaviour to rely on
 
 - **It never throws into your app.** Without an estimate (too few runs yet, a slow network, a wrong key or bar name), `ready` is false, `remainingMs` is null, and the run still reports its timings.
@@ -38,6 +50,8 @@ run.finish(); // ends upload, sends the timings and stops the updates
 - **A failed job must report nothing**, so it does not skew the estimate: never call `finish()` for it, and call the function returned by `onProgress` to stop the updates.
 - `phase(name)` ends the current phase and starts the next; `finish()` ends the last one and sends the report. Names are the phase slugs defined on the bar; unknown ones are ignored and logged once per bar.
 - `progress` goes from 0 to 1, never backwards, and reaches 1 only on `finish()`. `onProgress` calls you on every phase change and every 100 ms until then; `run.progress()` gives the same value on demand.
+- An active `onProgress` timer keeps a Node or Bun script running until `finish()` or the returned `stop()`.
+- A script may exit right after `finish()`: the report is sent with `keepalive` (it survives a page change in browsers), and the pending request keeps Node or Bun running until it is sent.
 
 ## Segments
 

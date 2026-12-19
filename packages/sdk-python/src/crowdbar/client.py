@@ -190,6 +190,7 @@ class Run:
         self._durations: dict[str, float] = {}
         self._current: tuple[str, float] | None = None
         self._finished = False
+        self._frozen: tuple[float, int | None] | None = None
         self._last = 0.0
 
     def __enter__(self) -> Run:  # noqa: PYI034 - typing.Self needs Python 3.11
@@ -200,6 +201,8 @@ class Run:
         if exc_type is None:
             self.finish()
         else:
+            # Frozen where the job stopped: a failed job must not show a full bar.
+            self._frozen = self._snapshot()
             self._finished = True
 
     def phase(self, name: str) -> _Phase:
@@ -241,6 +244,8 @@ class Run:
     def progress(self) -> float:
         """From 0 to 1. Never goes backwards and reaches 1 only once the run is finished.
 
+        After a failure inside ``with crowdbar.run(...)``, it stays where the job stopped.
+
         Moves ahead when a phase ends sooner than expected; a phase that overruns holds just short
         of its end. Read it whenever you redraw your bar.
         """
@@ -252,6 +257,8 @@ class Run:
         return self._snapshot()[1]
 
     def _snapshot(self) -> tuple[float, int | None]:
+        if self._frozen is not None:
+            return self._frozen
         if self._estimate is None:
             return (1.0 if self._finished else 0.0), None
         if self._finished:
