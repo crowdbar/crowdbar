@@ -757,7 +757,7 @@ Passed on 2026-12-16: the owner reviewed every page and approved; production dep
 - [x] Tests, typecheck, lint and build pass; `uv run pytest`
 - [x] Manual check: the built `.d.ts` has the comments; `uv build` README renders; `llms.txt` served by the dev server
 
-Done on 2026-12-19, release pending: doc comments on every public export (16 in the built `client.d.ts`, 9 in `progress.d.ts`; Python docstrings on `Crowdbar`, `run`, `Run`, `phase`, `finish`, `ready`, `progress`); both READMEs rewritten (the sdist carries 2,719 characters of Markdown); `/llms.txt` prerendered from `#lib/docs-samples.ts` and linked from `/docs`. `test/docs-samples.test.ts` fails on a one-word change to a README sample (tried). The 0.1.3 release goes through the Publish SDKs workflow once the owner approves.
+Done on 2026-12-19, released the same day (both SDKs 0.1.3 on npm and PyPI, site in production; `https://crowdbar.dev/llms.txt` answers 200, identical to the local build): doc comments on every public export (16 in the built `client.d.ts`, 9 in `progress.d.ts`; Python docstrings on `Crowdbar`, `run`, `Run`, `phase`, `finish`, `ready`, `progress`); both READMEs rewritten (the sdist carries 2,719 characters of Markdown); `/llms.txt` prerendered from `#lib/docs-samples.ts` and linked from `/docs`. `test/docs-samples.test.ts` fails on a one-word change to a README sample (tried). The 0.1.3 release goes through the Publish SDKs workflow once the owner approves.
 
 **Dependencies:** Checkpoint E
 
