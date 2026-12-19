@@ -35,4 +35,9 @@
 		<h2 class="text-2xl font-medium">Where it runs</h2>
 		<p>Crowdbar runs on Cloudflare Workers, Durable Objects and D1. Cloudflare processes requests on our behalf.</p>
 	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-2xl font-medium">Contact</h2>
+		<p>Questions about your data, or a request to see or erase it: <a href="mailto:contact@crowdbar.dev" class="underline underline-offset-4">contact@crowdbar.dev</a>.</p>
+	</section>
 </main>
