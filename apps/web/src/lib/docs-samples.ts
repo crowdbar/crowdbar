@@ -31,10 +31,12 @@ with crowdbar.run("video-export", segment="mobile") as run:
 
 	pyRedraw: `import threading
 
+
 def redraw(run, done):
     while not done.wait(0.1):  # every 100 ms until the job ends
         left = "?" if run.remaining_ms is None else f"{run.remaining_ms / 1000:.1f} s"
         print(f"\\r{run.progress:4.0%}  {left} left", end="", flush=True)
+
 
 with crowdbar.run("video-export") as run:
     done = threading.Event()
